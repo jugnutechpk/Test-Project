@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Link and File Tester</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0d1117">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3}
+main{max-width:520px;margin:auto}
+h1{font-size:1.5rem;margin:8px 0 4px}
+p{color:#9da7b3;margin:4px 0 12px}
+section{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:1.1rem;margin:0 0 12px}
+input,button,.btn{font:inherit;width:100%;padding:11px;border-radius:8px;margin-top:8px}
+input{background:#0d1117;color:inherit;border:1px solid #30363d}
+button,.btn{background:#238636;color:#fff;border:0;display:block;text-align:center;text-decoration:none}
+.out{margin-top:12px;overflow-wrap:anywhere;white-space:pre-line}
+img{max-width:100%;border-radius:8px;margin-top:8px}
+pre{background:#0d1117;padding:10px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto}
+</style>
+</head>
+<body>
+<main>
+<h1>Link and File Tester</h1>
+<p>JugnuTechPK test project. Your files stay on your phone and are not uploaded.</p>
+
+<section>
+<h2>Test a link</h2>
+<form id="linkForm">
+<input id="url" type="text" inputmode="url" autocapitalize="none" placeholder="example.com" aria-label="Link">
+<button>Check link</button>
+</form>
+<div id="linkOut" class="out" aria-live="polite"></div>
+</section>
+
+<section>
+<h2>Test a file</h2>
+<input id="file" type="file" aria-label="File">
+<div id="fileOut" class="out" aria-live="polite"></div>
+</section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function add(parent, tag, text) {
+  const el = document.createElement(tag);
+  if (text) el.textContent = text;
+  parent.appendChild(el);
+  return el;
+}
+let linkRun = 0;
+$('linkForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const run = ++linkRun, out = $('linkOut');
+  out.textContent = '';
+  let text = $('url').value.trim(), url;
+  if (text && !/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = 'https://' + text;
+  try { url = new URL(text); } catch {}
+  if (!url || !['http:', 'https:'].includes(url.protocol) || !url.hostname.includes('.')) {
+    out.textContent = '❌ Please enter a valid web link.';
+    return;
+  }
+  const status = add(out, 'div', 'Checking...');
+  const a = add(out, 'a', 'Open link');
+  a.className = 'btn'; a.href = url.href; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  let result;
+  try {
+    await fetch(url.href, { mode: 'no-cors', cache: 'no-store', signal: ctrl.signal });
+    result = '✅ Server responded. Open the link to confirm the page works (a "not found" page also responds).';
+  } catch {
+    result = '⚠️ Could not reach it. It may be wrong, offline, slow or blocked.';
+  }
+  clearTimeout(timer);
+  if (run === linkRun) status.textContent = result + (url.protocol === 'http:' ? '\nNote: this link is not secure (http).' : '');
+});
+
+let previewUrl, fileRun = 0;
+$('file').addEventListener('change', async e => {
+  const run = ++fileRun, out = $('fileOut'), f = e.target.files[0];
+  out.textContent = '';
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  if (!f) return;
+  const size = f.size < 1024 ? f.size + ' B' : f.size < 1048576 ? (f.size / 1024).toFixed(1) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB';
+  add(out, 'div', `Name: ${f.name}\nSize: ${size}\nType: ${f.type || 'unknown'}`);
+  if (f.size > 25 * 1048576) add(out, 'div', '⚠️ Over 25 MB: too big for GitHub browser upload.');
+  if (f.type.startsWith('image/')) {
+    const img = add(out, 'img');
+    img.alt = 'Preview';
+    img.src = previewUrl = URL.createObjectURL(f);
+  } else if (f.type.startsWith('text/') || /\.(txt|md|json|js|css|html|py|csv)$/i.test(f.name)) {
+    const text = await f.slice(0, 2000).text();
+    if (run === fileRun) add(out, 'pre', text);
+  }
+});
+</script>
+</body>
+</html>
