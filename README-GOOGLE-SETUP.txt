@@ -1,35 +1,23 @@
-JUGNU Mineral Water v16 - Google sign-in + Google Drive backup
+JUGNU Mineral Water v18 - Gmail sign-in + backup to Google Drive
 ================================================================
 
-ONE-TIME SETUP (about 5 minutes, free)
+No Google Cloud account or Client ID is needed. Just upload all files to GitHub.
 
-1. Open https://console.cloud.google.com and create a project (e.g. "JUGNU Water").
-2. APIs & Services > Library > enable "Google Drive API".
-3. APIs & Services > OAuth consent screen:
-   - User type: External
-   - App name: JUGNU Mineral Water, add your support email
-   - Scopes: openid, email, profile, ../auth/drive.file  (all are non-sensitive)
-   - Click "Publish app" so any Gmail account can sign in
-     (while in "Testing" only the test users you list can sign in).
-4. APIs & Services > Credentials > Create credentials > OAuth client ID:
-   - Application type: Web application
-   - Authorized JavaScript origins:  https://jugnutechpk.github.io
-     (origin only - no path, no trailing slash)
-5. Copy the Client ID (ends with .apps.googleusercontent.com).
-6. In index.html find this line and paste the Client ID:
+SIGN IN / SIGN UP
+- On first start the app asks for the user's name and Gmail address.
+- The details stay on that phone and the app opens offline afterwards.
+- Settings > Gmail Account shows the account and a Sign out button.
+- The Gmail address is typed in, so the app does not verify it with Google.
 
-     const GCID='YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+BACKUP TO GOOGLE DRIVE
+- Settings > Backup > "2. Google Drive backup" > "Backup to Google Drive".
+- The phone's Share menu opens with the backup file. Choose Drive, then pick
+  your own Gmail account and folder. Every user saves to their own Drive.
+- The card shows a warning when the last Drive backup is older than 7 days.
+- If sharing is not available in the browser, the file is downloaded instead.
+  Upload it to Drive by hand.
+- Restore: Settings > Restore from Backup and pick the saved file.
+- The other automatic backups (inside the app, optional device folder) work as before.
 
-7. Upload all files to GitHub as usual. Open the app once online.
-
-HOW IT WORKS
-- First start: "Continue with Google" opens the Google account chooser (the Gmail
-  accounts on the device). Choosing one signs in; a new Gmail is signed up automatically.
-- The session is remembered, so the app still opens offline.
-- Every change is copied to the signed-in user's Google Drive folder
-  "JUGNU Water Backup": Jugnu-Water-Backup-latest.json plus one file per day
-  (last 30 days kept). Settings > Backup shows the status and a "Backup to Drive now" button.
-- The app can only see files it created itself (drive.file scope), never the rest of Drive.
-- If Google asks to re-allow access (about every hour on a quiet device), tap anywhere
-  once; the card in Settings shows a warning until then.
-- Restore: Settings > Restore from Backup, pick the file downloaded from Drive.
+Automatic Drive backup that runs by itself needs a Google Cloud Client ID.
+v17 has that version if you ever get one.
