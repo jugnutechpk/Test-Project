@@ -1409,7 +1409,7 @@ const gd=()=>{try{return JSON.parse(localStorage.getItem('jugnu_gdrive')||'{}')}
 const gdSet=o=>{try{localStorage.setItem('jugnu_gdrive',JSON.stringify(Object.assign(gd(),o)))}catch(e){}};
 function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const old=document.getElementById('gis');if(old)old.remove();const s=document.createElement('script');s.id='gis';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('offline'));document.head.appendChild(s)})}
 /* one Google token: prompt 'select_account' = account chooser; '' = quiet re-allow after a tap; 'none' = background */
-function gToken(prompt,hint){return new Promise((res,rej)=>{_gP={res,rej};const to=setTimeout(()=>{if(_gP){_gP=null;rej(new Error('timeout'))}},20000);const done=f=>v=>{clearTimeout(to);f(v)};_gP.res=done(res);_gP.rej=done(rej);
+function gToken(prompt,hint){return new Promise((res,rej)=>{_gP={res,rej};const to=setTimeout(()=>{if(_gP){_gP=null;rej(new Error('timeout'))}},prompt=='none'?20000:180000);const done=f=>v=>{clearTimeout(to);f(v)};_gP.res=done(res);_gP.rej=done(rej);
  loadGIS().then(()=>{if(!_gtc)_gtc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,
   callback:r=>{const p=_gP;_gP=null;if(!p)return;if(r&&r.access_token){_gtok=r.access_token;_gexp=Date.now()+(Number(r.expires_in||3600)-60)*1000;p.res(r.access_token)}else p.rej(new Error((r&&r.error)||'denied'))},
   error_callback:e=>{const p=_gP;_gP=null;if(p)p.rej(new Error((e&&e.type)||'popup'))}});
@@ -1446,15 +1446,15 @@ function gdCard(){const g=gd(),u=getUser(),st=String(g.status||''),last=g.last?n
  else w='<p class="ok">✅ Auto backup to Google Drive is ON - the first copy is saved after your next change.</p>';
  return '<div id="gdcard">'+w+'<p>Gmail: <b>'+esc(u?u.email:'-')+'</b><br>Drive folder: <b>'+GFOLDER+'</b><br>Last backup: <b>'+last+'</b></p><button onclick="driveBackup(true).then(ok=>toast(ok?\'Backup saved to Google Drive\':\'Drive backup failed\'))">☁ Backup to Drive now</button></div>'}
 function acctCard(){const u=getUser();if(!u)return '';return '<div class="card"><b>👤 Google Account</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px">'+(u.pic?'<img src="'+esc(u.pic)+'" alt="" width="44" height="44" referrerpolicy="no-referrer" style="border-radius:50%">':'')+'<div><b>'+esc(u.name)+'</b><br><small>'+esc(u.email)+'</small></div></div><button class="s" onclick="gLogout()">Sign out</button></div>'}
-async function gLogin(){const b=$('lgbtn'),m=$('lgmsg');m.textContent='';
- if(!gReady()){m.textContent='Google Client ID is not set in the app yet.';return}
- if(!navigator.onLine){m.textContent='Internet is needed for the first sign-in.';return}
- b.disabled=true;
- try{const t=await gToken('select_account');const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('profile');const u=await r.json();if(!u.email)throw new Error('profile');
+async function gLogin(){const b=$('lgbtn'),m=$('lgmsg'),say=(t,ok)=>{m.style.color=ok?'#365873':'';m.textContent=t};
+ if(!gReady()){say('Google Client ID is not set in the app yet.');return}
+ if(!navigator.onLine){say('Internet is needed for the first sign-in.');return}
+ say('Opening Google sign-in...',1);b.disabled=true;
+ try{const t=await gToken('select_account');say('Signing you in...',1);const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('profile');const u=await r.json();if(!u.email)throw new Error('profile');
   const old=getUser();if(old&&old.email!==u.email)gdSet({folderId:'',last:'',status:''});
   try{localStorage.setItem('jugnu_user',JSON.stringify({email:u.email,name:u.name||u.email,pic:u.picture||'',at:new Date().toISOString()}))}catch(e){}
   $('login').style.display='none';render();toast('Welcome '+(u.name||u.email));setTimeout(()=>driveBackup(true),600)}
- catch(e){const x=String(e.message||e);m.textContent=/popup_closed|denied|access_denied/i.test(x)?'Sign-in was cancelled. Please choose a Gmail account to continue.':/popup/i.test(x)?'The sign-in window was blocked. Allow pop-ups and try again.':/offline/i.test(x)?'Could not reach Google. Check your internet and try again.':'Sign-in failed. Please try again.'}
+ catch(e){const x=String(e.message||e);say(/popup_closed|denied|access_denied/i.test(x)?'Sign-in was cancelled. Please choose a Gmail account to continue.':/popup/i.test(x)?'The sign-in window was blocked. Allow pop-ups for this site and try again.':/offline/i.test(x)?'Could not reach Google. Check your internet and try again.':/timeout/i.test(x)?'Google did not respond. Please try again.':'Sign-in failed ('+x+'). Please try again.')}
  finally{b.disabled=false}}
 function gLogout(){const u=getUser();ask('Sign out of '+(u?u.email:'this account')+'? Your records stay on this device and in your Drive backup.',()=>{_gtok=null;_gexp=0;try{localStorage.removeItem('jugnu_user')}catch(e){}$('lgmsg').textContent='';$('login').style.display='flex';loadGIS().catch(()=>{});render()})}
 function authInit(){const u=getUser();$('login').style.display=u?'none':'flex';
