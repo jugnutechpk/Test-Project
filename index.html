@@ -109,9 +109,19 @@ nav button:active{filter:none!important;background:linear-gradient(180deg,#5f7d9
 nav button.on:active{background:linear-gradient(180deg,#9bb9ce 0%,#668aa5 100%);color:#102334}
 nav button:active::before{background:rgba(255,255,255,.14)!important}
 nav button:active>span:not(.rp){transform:scale(.94)}
+
+/* Google login screen */
+#login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#1c3042 0%,#304f68 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+#login .lbox{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.35)}
+#login .lt{font-size:22px;font-weight:800;color:#173b56;margin:12px 0 4px}
+#login .ls{color:#263746;font-size:14px;margin:0 0 18px}
+#login .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#263b4d;border:1px solid #b8ccdc;margin:0;box-shadow:0 2px 0 #b8cbd9,0 4px 10px rgba(54,88,115,.15)}
+#login .lm{color:#c94f55;font-size:13px;min-height:18px;margin:12px 0 0}
+#login .ln{color:#596b79;font-size:12px;margin:14px 0 0}
+@media print{#login{display:none!important}}
 </style></head><body>
 <main id="app"></main>
-<nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div>
+<nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div><div id="login"><div class="lbox"><img src="icon-192.png" alt="" width="84" height="84" style="border-radius:20px"><div class="lt">JUGNU Mineral Water</div><p class="ls">Sign in or sign up with your Gmail account to continue.</p><button id="lgbtn" class="gbtn" onclick="gLogin()"><svg width='20' height='20' viewBox='0 0 48 48' aria-hidden='true'><path fill='#EA4335' d='M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z'/><path fill='#4285F4' d='M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z'/><path fill='#FBBC05' d='M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z'/><path fill='#34A853' d='M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z'/></svg>Continue with Google</button><div class="lm" id="lgmsg"></div><p class="ln">Choose any Gmail account on this device. Your backups are saved to your own Google Drive.</p></div></div><script>try{if(localStorage.getItem("jugnu_user"))document.getElementById("login").style.display="none"}catch(e){}</script>
 <script>
 /* QRCode for JavaScript - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
 var QRLib=(function(){var M={};function d(n,f){var module={exports:{}};f(module,function(x){return M[x.replace("./","")]});M[n]=module.exports}
@@ -1272,8 +1282,8 @@ async function snapshot(label){try{const a=await getSnaps(),auto=label=='auto',t
   const keep=[],other=[];L.forEach(x=>{if(x.label=='auto')keep.push(x);else if(other.length<SNAPMAX)other.push(x)});
   await putSnaps([...keep,...other].sort((x,y)=>y.t.localeCompare(x.t)));return true}catch(e){return false}}
 /* one routine for every important moment: guaranteed in-app copy + best-effort copy to the chosen folder (never a prompt, never a download) */
-async function safeBackup(label){const ok=await snapshot(label);try{if(bk().mode=='folder'&&canDir())await backupNow(false)}catch(e){}return ok}
-function autoBackupSoon(){clearTimeout(_abT);_abT=setTimeout(async()=>{if(!hasData())return;await snapshot('auto');if(bk().mode=='folder'&&canDir())await backupNow(false);if(view=='set')fillSnaps()},2000)}
+async function safeBackup(label){const ok=await snapshot(label);try{if(bk().mode=='folder'&&canDir())await backupNow(false)}catch(e){}try{await driveBackup()}catch(e){}return ok}
+function autoBackupSoon(){clearTimeout(_abT);_abT=setTimeout(async()=>{if(!hasData())return;await snapshot('auto');if(bk().mode=='folder'&&canDir())await backupNow(false);driveBackup();if(view=='set')fillSnaps()},2000)}
 async function dirReady(ask){const h=await hget();if(!h)return null;try{let p=await h.queryPermission({mode:'readwrite'});if(p!=='granted'&&ask)p=await h.requestPermission({mode:'readwrite'});return p==='granted'?h:null}catch(e){return null}}
 async function writeBackup(h){const txt=bkTxt();for(const n of['Jugnu-Water-Backup-latest.json','Jugnu-Water-Backup-'+today()+'.json']){const f=await h.getFileHandle(n,{create:true}),w=await f.createWritable();await w.write(txt);await w.close();if((await (await f.getFile()).text())!==txt)throw new Error('VerifyFailed')}
  const names=[];for await(const [n] of h.entries())if(/^Jugnu-Water-Backup-\d{4}-\d{2}-\d{2}\.json$/.test(n))names.push(n);names.sort();while(names.length>30){try{await h.removeEntry(names.shift())}catch(e){break}}}
@@ -1315,7 +1325,7 @@ function vSet(){const sp=S.supplier;setTimeout(fillSnaps,0);return `<h1>Settings
  <h2>Price history</h2>${[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>`<div class="item"><span>${fmtD(p.effective)} → <b>${rs(p.price)}</b></span></div>`).join('')}</div>
  <div class="card"><b>Supplier (WhatsApp)</b><label>Supplier name</label><input id="sn" value="${esc(sp.name)}">
  <div class="row"><div style="flex:0 0 90px"><label>Country</label><input id="sc" value="+${esc(sp.cc)}"></div><div><label>WhatsApp number</label><input id="sph" type="tel" placeholder="3001234567" value="${esc(sp.phone)}"></div></div><button onclick="saveSup()">Save Supplier</button></div>
- ${backupCard()}
+ ${acctCard()}${backupCard()}
  <div class="card"><b>🗓 Start New Month</b><p style="color:var(--mu);font-size:14px">Clears Dashboard, Supplies, Payments and Orders screens. Reports and backups keep all history.</p><button onclick="startNewMonthManual()">Start new month</button></div>
  <div class="card"><b style="color:var(--bad)">⚠ Data reset</b><p style="color:var(--mu);font-size:13px">Only use this if you want to remove all records from this device.</p><button class="d" onclick="eraseStep1()">Erase all data</button></div>
  <div class="card"><b>📱 Share App (QR Code)</b><p style="color:var(--mu);font-size:14px">Scan to open JUGNU Mineral Water. Download, print or share the QR code.</p><label>Application link used in the QR code</label><input id="aurl" value="${esc(appUrl())}" placeholder="https://jugnutechpk.github.io/jugnu-mineralwater/"><button class="s" onclick="saveAppUrl()">Save Link</button><button id="qrbtn" onclick="showQR()">Show QR Code</button></div>`}
@@ -1327,8 +1337,9 @@ function clearSnaps(){ask('Delete all automatic backup copies? (Your current rec
 const SEC='border-top:1px solid #dce6ed;margin-top:14px;padding-top:10px';
 function backupCard(){return '<div class="card" id="bkcard"><b style="font-size:17px">💾 Backup</b>'+
  '<div style="margin-top:8px"><b>1. Automatic backup</b><p class="ok" style="margin:4px 0">✅ ON - saved after every change, and before New Month and Erase. Nothing to press.</p><div id="snaplist"><small>Loading...</small></div></div>'+
- '<div style="'+SEC+'"><b>2. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
- '<div style="'+SEC+'"><b>3. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
+ '<div style="'+SEC+'"><b>2. Google Drive backup <small>(automatic)</small></b>'+gdCard()+'</div>'+
+ '<div style="'+SEC+'"><b>3. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
+ '<div style="'+SEC+'"><b>4. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
 function folderCard(){const b=bk(),f=b.mode=='folder'&&canDir(),st=String(b.status||''),last=b.last?new Date(b.last).toLocaleString('en-GB'):'-';let body;
  if(!canDir())body='<p style="color:var(--mu);font-size:14px">This browser cannot pick a folder. All backups are saved to your <b>Downloads</b> folder.</p>';
  else if(!f)body='<p style="color:var(--mu);font-size:14px"><b>Optional:</b> also save every backup to a folder on this device. Choose it once - after that copies are saved there automatically, with no prompts or downloads.</p><button onclick="pickFolder()">📁 Choose backup folder</button>';
@@ -1386,5 +1397,68 @@ function selfTest(){const bak=S,res=[],t=(n,ok)=>res.push(`<div class="${ok?'ok'
 if(window.addEventListener)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;if(view=='set')render()});
 async function installApp(){const e=window._ip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}window._ip=null;render()}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-load().then(()=>{render();bkInit()});
+/* ---- Google sign-in (login / sign-up) + automatic Google Drive backup ---- */
+/* SETUP: paste your Google OAuth "Web application" Client ID here (see README-GOOGLE-SETUP.txt) */
+const GCID='YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
+const GSCOPE='openid email profile https://www.googleapis.com/auth/drive.file';
+const GFOLDER='JUGNU Water Backup',GAPI='https://www.googleapis.com/drive/v3/files',GUP='https://www.googleapis.com/upload/drive/v3/files';
+const gReady=()=>GCID.indexOf('YOUR_')!==0;
+let _gtc=null,_gtok=null,_gexp=0,_gP=null,_gask=false,_gbusy=false,_gagain=false;
+const getUser=()=>{try{return JSON.parse(localStorage.getItem('jugnu_user')||'null')}catch(e){return null}};
+const gd=()=>{try{return JSON.parse(localStorage.getItem('jugnu_gdrive')||'{}')}catch(e){return{}}};
+const gdSet=o=>{try{localStorage.setItem('jugnu_gdrive',JSON.stringify(Object.assign(gd(),o)))}catch(e){}};
+function loadGIS(){return new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();const old=document.getElementById('gis');if(old)old.remove();const s=document.createElement('script');s.id='gis';s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('offline'));document.head.appendChild(s)})}
+/* one Google token: prompt 'select_account' = account chooser; '' = quiet re-allow after a tap; 'none' = background */
+function gToken(prompt,hint){return new Promise((res,rej)=>{_gP={res,rej};const to=setTimeout(()=>{if(_gP){_gP=null;rej(new Error('timeout'))}},20000);const done=f=>v=>{clearTimeout(to);f(v)};_gP.res=done(res);_gP.rej=done(rej);
+ loadGIS().then(()=>{if(!_gtc)_gtc=google.accounts.oauth2.initTokenClient({client_id:GCID,scope:GSCOPE,
+  callback:r=>{const p=_gP;_gP=null;if(!p)return;if(r&&r.access_token){_gtok=r.access_token;_gexp=Date.now()+(Number(r.expires_in||3600)-60)*1000;p.res(r.access_token)}else p.rej(new Error((r&&r.error)||'denied'))},
+  error_callback:e=>{const p=_gP;_gP=null;if(p)p.rej(new Error((e&&e.type)||'popup'))}});
+  const o={prompt};if(hint)o.hint=hint;_gtc.requestAccessToken(o)}).catch(e=>{const p=_gP;_gP=null;if(p)p.rej(e)})})}
+async function gAuthed(){if(_gtok&&Date.now()<_gexp)return _gtok;const u=getUser();if(!u)throw new Error('perm');return gToken(_gask?'':'none',u.email)}
+async function gf(url,o){o=o||{};const t=await gAuthed();const r=await fetch(url,Object.assign({},o,{headers:Object.assign({Authorization:'Bearer '+t},o.headers||{})}));if(r.status==401||r.status==403){_gtok=null;throw new Error('perm')}if(!r.ok)throw new Error('http'+r.status);return r}
+const gq=q=>GAPI+'?fields='+encodeURIComponent('files(id,name)')+'&pageSize=100&q='+encodeURIComponent(q);
+async function gFolder(){const id=gd().folderId;if(id){try{const r=await gf(GAPI+'/'+id+'?fields=id,trashed');const j=await r.json();if(!j.trashed)return id}catch(e){if(String(e.message)!='http404')throw e}}
+ const r=await gf(gq("name='"+GFOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false")),j=await r.json();let f=j.files&&j.files[0];
+ if(!f){const c=await gf(GAPI+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:GFOLDER,mimeType:'application/vnd.google-apps.folder'})});f=await c.json()}
+ gdSet({folderId:f.id});return f.id}
+function gmp(meta,txt){const b='jugnu'+Date.now(),N='\r\n';return{type:'multipart/related; boundary='+b,body:'--'+b+N+'Content-Type: application/json; charset=UTF-8'+N+N+JSON.stringify(meta)+N+'--'+b+N+'Content-Type: application/json'+N+N+txt+N+'--'+b+'--'}}
+async function gPut(fid,name,txt){const r=await gf(gq("name='"+name+"' and '"+fid+"' in parents and trashed=false")),j=await r.json(),ex=j.files&&j.files[0];
+ if(ex){const m=gmp({},txt);await gf(GUP+'/'+ex.id+'?uploadType=multipart&fields=id',{method:'PATCH',headers:{'Content-Type':m.type},body:m.body})}
+ else{const m=gmp({name,parents:[fid]},txt);await gf(GUP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':m.type},body:m.body})}}
+async function gPrune(fid){const r=await gf(gq("'"+fid+"' in parents and trashed=false and name contains 'Jugnu-Water-Backup-20'")),j=await r.json(),L=(j.files||[]).filter(x=>/^Jugnu-Water-Backup-\d{4}-\d{2}-\d{2}\.json$/.test(x.name)).sort((a,b)=>a.name.localeCompare(b.name));
+ while(L.length>30){const x=L.shift();try{await gf(GAPI+'/'+x.id,{method:'DELETE'})}catch(e){break}}}
+function gdRefresh(){const e=$('gdcard');if(e)e.outerHTML=gdCard()}
+/* copy every backup into the Drive folder "JUGNU Water Backup" (latest file + one file per day, last 30 days kept) */
+async function driveBackup(manual){const u=getUser();if(!u||!gReady())return false;if(!manual&&!hasData())return false;
+ if(!navigator.onLine){gdSet({status:'offline'});gdRefresh();return false}
+ if(_gbusy){_gagain=true;return false}_gbusy=true;_gask=!!manual;
+ try{const txt=bkTxt(),fid=await gFolder();await gPut(fid,'Jugnu-Water-Backup-latest.json',txt);await gPut(fid,'Jugnu-Water-Backup-'+today()+'.json',txt);await gPrune(fid);gdSet({last:new Date().toISOString(),status:'ok'});return true}
+ catch(e){const m=String(e.message||e);gdSet({status:/perm|popup|denied|access|interaction|login|consent|timeout/i.test(m)?'perm':'err:'+m});return false}
+ finally{_gbusy=false;_gask=false;gdRefresh();if(_gagain){_gagain=false;setTimeout(driveBackup,800)}}}
+/* one tap re-allows Drive access when Google asked again (browser rule: a tap is needed) */
+function gdGesture(){if(!getUser()||_gbusy||gd().status!='perm')return;driveBackup(true)}
+function gdCard(){const g=gd(),u=getUser(),st=String(g.status||''),last=g.last?new Date(g.last).toLocaleString('en-GB'):'-';let w;
+ if(!gReady())w='<p class="bad">Google Client ID is not set in the app yet.</p>';
+ else if(st=='perm')w='<p style="color:var(--warn);font-weight:600">⚠ Drive backup paused: tap anywhere in the app and allow Google access once.</p>';
+ else if(st=='offline')w='<p style="color:var(--warn);font-weight:600">⚠ No internet - Drive backup will run when you are online.</p>';
+ else if(st.indexOf('err')==0)w='<p class="bad">Drive backup problem ('+esc(st)+')</p>';
+ else if(st=='ok')w='<p class="ok">✅ Auto backup to Google Drive is ON</p>';
+ else w='<p class="ok">✅ Auto backup to Google Drive is ON - the first copy is saved after your next change.</p>';
+ return '<div id="gdcard">'+w+'<p>Gmail: <b>'+esc(u?u.email:'-')+'</b><br>Drive folder: <b>'+GFOLDER+'</b><br>Last backup: <b>'+last+'</b></p><button onclick="driveBackup(true).then(ok=>toast(ok?\'Backup saved to Google Drive\':\'Drive backup failed\'))">☁ Backup to Drive now</button></div>'}
+function acctCard(){const u=getUser();if(!u)return '';return '<div class="card"><b>👤 Google Account</b><div style="display:flex;align-items:center;gap:12px;margin-top:8px">'+(u.pic?'<img src="'+esc(u.pic)+'" alt="" width="44" height="44" referrerpolicy="no-referrer" style="border-radius:50%">':'')+'<div><b>'+esc(u.name)+'</b><br><small>'+esc(u.email)+'</small></div></div><button class="s" onclick="gLogout()">Sign out</button></div>'}
+async function gLogin(){const b=$('lgbtn'),m=$('lgmsg');m.textContent='';
+ if(!gReady()){m.textContent='Google Client ID is not set in the app yet.';return}
+ if(!navigator.onLine){m.textContent='Internet is needed for the first sign-in.';return}
+ b.disabled=true;
+ try{const t=await gToken('select_account');const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+t}});if(!r.ok)throw new Error('profile');const u=await r.json();if(!u.email)throw new Error('profile');
+  const old=getUser();if(old&&old.email!==u.email)gdSet({folderId:'',last:'',status:''});
+  try{localStorage.setItem('jugnu_user',JSON.stringify({email:u.email,name:u.name||u.email,pic:u.picture||'',at:new Date().toISOString()}))}catch(e){}
+  $('login').style.display='none';render();toast('Welcome '+(u.name||u.email));setTimeout(()=>driveBackup(true),600)}
+ catch(e){const x=String(e.message||e);m.textContent=/popup_closed|denied|access_denied/i.test(x)?'Sign-in was cancelled. Please choose a Gmail account to continue.':/popup/i.test(x)?'The sign-in window was blocked. Allow pop-ups and try again.':/offline/i.test(x)?'Could not reach Google. Check your internet and try again.':'Sign-in failed. Please try again.'}
+ finally{b.disabled=false}}
+function gLogout(){const u=getUser();ask('Sign out of '+(u?u.email:'this account')+'? Your records stay on this device and in your Drive backup.',()=>{_gtok=null;_gexp=0;try{localStorage.removeItem('jugnu_user')}catch(e){}$('lgmsg').textContent='';$('login').style.display='flex';loadGIS().catch(()=>{});render()})}
+function authInit(){const u=getUser();$('login').style.display=u?'none':'flex';
+ if(!u)loadGIS().catch(()=>{});else if(gReady()&&hasData())setTimeout(()=>driveBackup(),1500);
+ document.addEventListener('click',gdGesture,true);window.addEventListener('online',()=>{if(getUser()&&gReady()&&hasData())driveBackup()})}
+load().then(()=>{render();bkInit();authInit()});
 </script></body></html>
