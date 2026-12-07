@@ -109,19 +109,9 @@ nav button:active{filter:none!important;background:linear-gradient(180deg,#5f7d9
 nav button.on:active{background:linear-gradient(180deg,#9bb9ce 0%,#668aa5 100%);color:#102334}
 nav button:active::before{background:rgba(255,255,255,.14)!important}
 nav button:active>span:not(.rp){transform:scale(.94)}
-
-/* Google login screen */
-#login{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#1c3042 0%,#304f68 100%);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-#login .lbox{background:#fff;border-radius:18px;max-width:380px;width:100%;padding:26px 22px;text-align:center;box-shadow:0 18px 55px rgba(0,0,0,.35)}
-#login .lt{font-size:22px;font-weight:800;color:#173b56;margin:12px 0 4px}
-#login .ls{color:#263746;font-size:14px;margin:0 0 18px}
-#login .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#263b4d;border:1px solid #b8ccdc;margin:0;box-shadow:0 2px 0 #b8cbd9,0 4px 10px rgba(54,88,115,.15)}
-#login .lm{color:#c94f55;font-size:13px;min-height:18px;margin:12px 0 0}
-#login .ln{color:#596b79;font-size:12px;margin:14px 0 0}
-@media print{#login{display:none!important}}
 </style></head><body>
 <main id="app"></main>
-<nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div><div id="login"><div class="lbox"><img src="icon-192.png" alt="" width="84" height="84" style="border-radius:20px"><div class="lt">JUGNU Mineral Water</div><p class="ls">Sign in or sign up with your Gmail account to continue.</p><input id="lgn" placeholder="Your name" autocomplete="name" onkeydown="if(event.key=='Enter')gLogin()"><input id="lge" type="email" inputmode="email" placeholder="yourname@gmail.com" autocomplete="email" style="margin-top:10px" onkeydown="if(event.key=='Enter')gLogin()"><button id="lgbtn" style="width:100%;margin:12px 0 0" onclick="gLogin()">Continue</button><div class="lm" id="lgmsg"></div><p class="ln">Your name and Gmail are kept on this phone. Backups go to your own Google Drive.</p></div></div><script>try{if(localStorage.getItem("jugnu_user"))document.getElementById("login").style.display="none"}catch(e){}</script>
+<nav id="nav"></nav><div id="cr"><span>Created by <br class="nb">Jugnu Technology</span></div><div id="modal"><div id="mbox"></div></div><div id="toast"></div><div id="qrprint"></div>
 <script>
 /* QRCode for JavaScript - Copyright (c) 2009 Kazuhiko Arase - MIT license (http://www.opensource.org/licenses/mit-license.php). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
 var QRLib=(function(){var M={};function d(n,f){var module={exports:{}};f(module,function(x){return M[x.replace("./","")]});M[n]=module.exports}
@@ -1060,7 +1050,7 @@ const lastDel=()=>[...act(S.deliveries)].sort((a,b)=>b.date.localeCompare(a.date
 const tag=s=>`<span class="tag ${s.split(' ')[0]=='No'?'None':s.split(' ')[0]}">${s}</span>`;
 function waMsg(){const l=lastDel();if(!l)return null;const s=stats(mk(l.date));
  const R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join('\n'),B='```',nm=S.orderer?'🔴 *Of: '+S.orderer+'*\n':'',st=s.status=='Paid'?'✅ Paid':s.status=='Partially Paid'?'🟡 Partially Paid':s.status=='Unpaid'?'🔴 Unpaid':'⚪ '+s.status;
- return `Assalam-o-Alaikum 🌙\n\n💧 *Home Water Supply Update*\n\n🚚 *Supply Details*\n${nm}${B}\n${R([['Date',fmtD(l.date)],['Bottles Received',l.qty],['Rate per Bottle',rs(l.price)],["Today's Amount",rs(l.amount)]],17)}\n${B}\n\n📊 *Monthly Summary*\n${B}\n${R([['Total Bottles',s.bottles],['Monthly Bill',rs(s.bill)],['Paid',rs(s.paid)],['Balance',rs(s.bal)],['Excess (not carried)',rs(s.excess)]],13)}\n${B}\n\n💰 *Status:* ${st}\n\n🙏 Thank you.`}
+ return `Assalam-o-Alaikum 🌙\n\n💧 *Home Water Supply Update*\n\n🚚 *Supply Details*\n${nm}${B}\n${R([['Date',fmtD(l.date)],['Bottles Received',l.qty],['Rate per Bottle',rs(l.price)],["Today's Amount",rs(l.amount)]],17)}\n${B}\n${l.remarks?'🟨 *REMARKS:*\n*'+l.remarks.replace(/\*/g,'')+'*\n':''}\n📊 *Monthly Summary*\n${B}\n${R([['Total Bottles',s.bottles],['Monthly Bill',rs(s.bill)],['Paid',rs(s.paid)],['Balance',rs(s.bal)],['Excess (not carried)',rs(s.excess)]],13)}\n${B}\n\n💰 *Status:* ${st}\n\n🙏 Thank you.`}
 function waNumber(){let n=(S.supplier.phone||'').replace(/\D/g,'').replace(/^0+/,'');const cc=(S.supplier.cc||'92').replace(/\D/g,'');if(n.startsWith(cc)&&n.length>10)n=n.slice(cc.length);return cc+n}
 function sendWA(){const m=waMsg();if(!m)return toast('Add a supply first');if(!S.supplier.phone)return toast('Set supplier WhatsApp number in Settings');
  const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(m);const w=window.open(url,'_blank');if(!w)modal(`<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="${url}" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>`)}
@@ -1152,15 +1142,16 @@ function csv(){const d=repData();const q=v=>'"'+String(v).replace(/"/g,'""')+'"'
 
 /* ---- colourful PNG image update ---- */
 function ink(h){const r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return (0.299*r+0.587*g+0.114*b)<150?'#ffffff':'#365873'}
-function mkImg(){const l=lastDel(),mo=mk(l.date),s=stats(mo),W=1080,D=S.orderer?70:0,H=1500+D,NV='#365873',GD='#527f9f',cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+function mkImg(){const l=lastDel(),mo=mk(l.date),s=stats(mo),W=1080,D=S.orderer?70:0,RM=l.remarks?56:0,H=1500+D+RM,NV='#365873',GD='#527f9f',cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  const rr=(x,y,w,h,r,f)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
  const tx=(t,x,y,z,c,b,al)=>{g.font=(b?'700 ':'400 ')+z+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.fillText(String(t),x,y)};
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#365873');bg.addColorStop(1,'#8daec5');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.fillStyle='#dce8f1';g.fillRect(0,0,W,230);g.fillStyle=GD;g.fillRect(0,226,W,8);
  tx('💧 Home Water Supply Update',50,100,50,NV,1);tx('Assalam-o-Alaikum'+(S.supplier.name?' - '+S.supplier.name:''),50,155,32,NV);tx('Statement for '+mLabel(mo),50,200,28,NV);
- rr(40,270,1000,380+D,28,'#ffffff');tx('🚚 SUPPLY DETAILS',70,325,34,NV,1);if(S.orderer){rr(60,345,960,54,14,'#fde8e8');tx('Of: '+S.orderer,85,383,34,'#d62828',1)}
+ rr(40,270,1000,380+D+RM,28,'#ffffff');tx('🚚 SUPPLY DETAILS',70,325,34,NV,1);if(S.orderer){rr(60,345,960,54,14,'#fde8e8');tx('Of: '+S.orderer,85,383,34,'#d62828',1)}
  [['Date',fmtD(l.date)],['Bottles Received',l.qty+' x 19L'],['Rate per Bottle',rs(l.price)],["Today's Amount",rs(l.amount)]].forEach((r,i)=>{const y=395+D+i*62;rr(60,y-42,960,56,14,i%2?'#f0f5f9':'#e3edf4');tx(r[0],85,y,32,NV);tx(r[1],995,y,32,NV,1,'right')});
- g.translate(0,D);[['Total Bottles',String(s.bottles),'#5d8eaf','#ffffff',40,690],['Monthly Bill',rs(s.bill),GD,NV,550,690],['Payment Received',rs(s.paid),'#1f9d63','#ffffff',40,880],['Remaining Balance',rs(s.bal),'#e0533d','#ffffff',550,880]].forEach(b=>{rr(b[4],b[5],490,170,28,b[2]);tx(b[0],b[4]+30,b[5]+60,30,ink(b[2]));tx(b[1],b[4]+30,b[5]+130,58,ink(b[2]),1)});
+ if(l.remarks){let t='Remarks: '+l.remarks;g.font='800 40px "Segoe UI",Roboto,Arial,sans-serif';while(t.length>12&&g.measureText(t).width>910)t=t.slice(0,-2);if(t!=='Remarks: '+l.remarks)t=t.trimEnd()+'…';rr(60,604+D,960,76,16,'#ffd83d');tx(t,85,657+D,40,'#2b1d00',1)}
+ g.translate(0,D+RM);[['Total Bottles',String(s.bottles),'#5d8eaf','#ffffff',40,690],['Monthly Bill',rs(s.bill),GD,NV,550,690],['Payment Received',rs(s.paid),'#1f9d63','#ffffff',40,880],['Remaining Balance',rs(s.bal),'#e0533d','#ffffff',550,880]].forEach(b=>{rr(b[4],b[5],490,170,28,b[2]);tx(b[0],b[4]+30,b[5]+60,30,ink(b[2]));tx(b[1],b[4]+30,b[5]+130,58,ink(b[2]),1)});
  const sc=s.status=='Paid'?'#1f9d63':s.status=='Partially Paid'?'#e69b1a':s.status=='Unpaid'?'#e0533d':'#71889b';rr(40,1075,560,80,40,sc);tx('Status: '+s.status,70,1129,38,ink(sc),1);
  rr(40,1180,1000,250,28,'#ffffff');tx('This month\u2019s supplies',70,1228,30,NV,1);
  const ds=act(S.deliveries).filter(d=>mk(d.date)==mo).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
@@ -1195,26 +1186,26 @@ function reorderOrder(id){const o=(S.orders||[]).find(x=>x.id==id);if(!o)return;
 function editOrder(id){editOrd=id;reorderOrd=null;render();scrollTo(0,0)}
 function oq(d){const e=$('oq'),v=Number(e.value)||0;e.value=Math.max(1,Math.min(999,v+d))}
 function orderMsg(q,need,note,name,phone,upd,orderDate,orderNo){const NL=String.fromCharCode(10),B='```',R=(a,w)=>a.map(([k,v])=>k.padEnd(w)+': '+v).join(NL),p=priceOn(today()),rows=[['Order No.',orderNo||''],['Bottles Required',q+' x 19L'],['Order Date',fmtD(orderDate||today())],['Current Rate',rs(p)],['Estimated Amount',rs(q*p)]];if(need)rows.splice(2,0,['Needed By',need]);if(phone)rows.unshift(['Mobile',phone]);if(name)rows.unshift(['Ordered By',name]);
- return ['Assalam-o-Alaikum 🌙','',upd?'✏️ *Updated Bottle Order*':'🛒 *New Bottle Order*','',B,R(rows,17),B].concat(note?['','📝 '+note]:[],['','Kindly deliver at your earliest convenience.','🙏 Thank you.']).join(NL)}
+ return ['Assalam-o-Alaikum 🌙','',upd?'✏️ *Updated Bottle Order*':'🛒 *New Bottle Order*','',B,R(rows,17),B].concat(note?['','🟨 *NOTE:*','*'+String(note).replace(/\*/g,'')+'*']:[],['','Kindly deliver at your earliest convenience.','🙏 Thank you.']).join(NL)}
 function readOrder(nophone){const name=$('onm').value.trim(),ph=$('omb').value.trim(),q=intv($('oq').value,1,999),date=$('odate').value,orderNo=$('ono').value;if(!date){toast('Select order date');return null}if(!name){toast('Enter your name');return null}if(ph&&!/^\+?[0-9 -]{7,18}$/.test(ph)){toast('Enter a valid mobile number');return null}if(q===null){toast('Enter bottles between 1 and 999');return null}if(!nophone&&!S.supplier.phone){toast('Set supplier WhatsApp number in Settings');return null}return{name,phone:ph,q,date,orderNo,need:$('od').value,note:$('on').value.trim(),upd:!!editOrd,isReorder:!!reorderOrd}}
 function logOrder(o){S.orderer=o.name;S.ordererPhone=o.phone;const L=(S.orders=S.orders||[]),e=editOrd&&L.find(x=>x.id==editOrd);let saved;if(e){Object.assign(e,{orderNo:e.orderNo||('JUG-'+String(e.id).padStart(4,'0')),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone,edited:today()});saved=e}else{saved=o.isReorder?null:L.find(x=>!x.a&&x.date==o.date&&x.name==o.name&&(x.phone||'')==o.phone&&x.qty==o.q&&(x.need||'')==o.need&&(x.note||'')==o.note);if(!saved){const id=S.seq++;saved={id,orderNo:o.orderNo||nextOrderNo(),date:o.date,qty:o.q,need:o.need,note:o.note,name:o.name,phone:o.phone};L.push(saved);S.orderSeq=(S.orderSeq||1)+1}}o.orderNo=saved.orderNo;editOrd=null;reorderOrd=null;save();return saved}
 function saveOrderEdit(){const o=readOrder(true);if(!o)return;logOrder(o);render();toast('Order updated')}
 function sendOrder(){const o=readOrder();if(!o)return;logOrder(o);const url='https://wa.me/'+waNumber()+'?text='+encodeURIComponent(orderMsg(o.q,o.need,o.note,o.name,o.phone,o.upd,o.date,o.orderNo)),w=window.open(url,'_blank');
  if(!w)modal('<p>Tap the link to open WhatsApp:</p><p><a style="color:var(--gold)" href="'+url+'" target="_blank" rel="noopener">Open WhatsApp</a></p><button class="s" onclick="closeM()">Close</button>');o.upd?render():refreshOrders()}
-function mkOrderImg(o){const W=1080,H=1380,NV='#365873',GD='#527f9f',p=priceOn(today()),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+function mkOrderImg(o){const W=1080,H=1460,NV='#365873',GD='#527f9f',p=priceOn(today()),cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  const rr=(x,y,w,h,r,f)=>{g.beginPath();if(g.roundRect)g.roundRect(x,y,w,h,r);else g.rect(x,y,w,h);g.fillStyle=f;g.fill()};
  const tx=(t,x,y,z,c,b,al)=>{g.font=(b?'700 ':'400 ')+z+'px "Segoe UI",Roboto,Arial,sans-serif';g.fillStyle=c;g.textAlign=al||'left';g.fillText(String(t),x,y)};
  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#365873');bg.addColorStop(1,'#8daec5');g.fillStyle=bg;g.fillRect(0,0,W,H);
  g.fillStyle='#dce8f1';g.fillRect(0,0,W,230);g.fillStyle=GD;g.fillRect(0,226,W,8);
  tx(o.upd?'✏️ Updated Bottle Order':'🛒 New Bottle Order',50,100,56,NV,1);tx('Assalam-o-Alaikum'+(S.supplier.name?' - '+S.supplier.name:''),50,155,32,NV);tx('Order No: '+(o.orderNo||'')+'   |   Order date: '+fmtD(o.date||today()),50,200,28,NV);
  rr(40,270,1000,250,32,'#1f9d63');tx('💧 BOTTLES REQUIRED',70,330,32,'#ffffff',1);tx(o.q,70,470,150,'#ffffff',1);tx('× 19L bottle'+(o.q>1?'s':''),W-70,470,48,'#d9ffe9',1,'right');
- rr(40,550,1000,330,28,'#ffffff');tx('📋 ORDER DETAILS',70,605,34,NV,1);
+ rr(40,550,1000,400,28,'#ffffff');tx('📋 ORDER DETAILS',70,605,34,NV,1);
  [['Ordered By',o.name],o.phone?['Mobile',o.phone]:['Bottles',o.q+' × 19L'],['Order Number',o.orderNo||''],['Order Date',fmtD(o.date||today())],['Needed By',o.need||'As soon as possible']].forEach((r,i)=>{const y=675+i*62;rr(60,y-42,960,56,14,i%2?'#f0f5f9':'#e3edf4');tx(r[0],85,y,32,NV);tx(r[1],995,y,32,NV,1,'right')});
- rr(40,910,490,170,28,'#5d8eaf');tx('Rate per Bottle',70,970,30,'#ffffff');tx(rs(p),70,1040,58,'#ffffff',1);
- rr(550,910,490,170,28,GD);tx('Estimated Amount',580,970,30,'#ffffff');tx(rs(o.q*p),580,1040,58,'#ffffff',1);
- if(o.note){rr(40,1110,1000,90,28,'#fff3c4');tx('📝 '+o.note,70,1167,30,NV)}
- rr(40,1230,560,80,40,'#e0533d');tx((o.upd?'Status: Order Updated':'Status: Order Placed'),70,1284,36,'#ffffff',1);
- tx('Please deliver at your earliest convenience 🙏',W/2,1355,26,NV,0,'center');return cv}
+ rr(40,980,490,170,28,'#5d8eaf');tx('Rate per Bottle',70,1040,30,'#ffffff');tx(rs(p),70,1110,58,'#ffffff',1);
+ rr(550,980,490,170,28,GD);tx('Estimated Amount',580,1040,30,'#ffffff');tx(rs(o.q*p),580,1110,58,'#ffffff',1);
+ if(o.note){let t='Note: '+o.note,z=40;const f=()=>{g.font='800 '+z+'px "Segoe UI",Roboto,Arial,sans-serif'};f();while(z>28&&g.measureText(t).width>920){z-=2;f()}while(t.length>8&&g.measureText(t).width>920)t=t.slice(0,-2);if(t!=='Note: '+o.note)t=t.trimEnd()+'…';rr(40,1180,1000,84,18,'#ffd83d');tx(t,70,1222+z*0.35,z,'#2b1d00',1)}
+ rr(40,1294,560,80,40,'#e0533d');tx((o.upd?'Status: Order Updated':'Status: Order Placed'),70,1348,36,'#ffffff',1);
+ tx('Please deliver at your earliest convenience 🙏',W/2,1425,26,NV,0,'center');return cv}
 async function showImg(cv,n){window._b=await new Promise(r=>cv.toBlob(r,'image/png'));window._n=n;const u=cv.toDataURL('image/png'),AB='display:inline-block;padding:14px 18px;border-radius:12px;font-weight:600;margin:8px 8px 0 0;text-decoration:none;background:#527f9f;color:#ffffff;',wl='https://wa.me/'+(S.supplier.phone?waNumber():'');
  modal('<div id="cpy" style="margin-top:8px;outline:none"><img id="pimg" alt="Image" src="'+u+'" style="width:100%;border-radius:10px"></div><div id="cst" style="margin:8px 0;color:var(--gold);font-weight:600"></div><button style="width:100%" onclick="doShare()">📤 Share menu</button><button class="s" style="width:100%" onclick="closeM()">Close</button>')}
 async function orderImg(){const o=readOrder(true);if(!o)return;logOrder(o);o.upd?render():refreshOrders();await showImg(mkOrderImg(o),'Water-Order-'+fmtD(today())+'.png')}
@@ -1325,7 +1316,7 @@ function vSet(){const sp=S.supplier;setTimeout(fillSnaps,0);return `<h1>Settings
  <h2>Price history</h2>${[...S.prices].sort((a,b)=>b.effective.localeCompare(a.effective)).map(p=>`<div class="item"><span>${fmtD(p.effective)} → <b>${rs(p.price)}</b></span></div>`).join('')}</div>
  <div class="card"><b>Supplier (WhatsApp)</b><label>Supplier name</label><input id="sn" value="${esc(sp.name)}">
  <div class="row"><div style="flex:0 0 90px"><label>Country</label><input id="sc" value="+${esc(sp.cc)}"></div><div><label>WhatsApp number</label><input id="sph" type="tel" placeholder="3001234567" value="${esc(sp.phone)}"></div></div><button onclick="saveSup()">Save Supplier</button></div>
- ${acctCard()}${backupCard()}
+ ${backupCard()}
  <div class="card"><b>🗓 Start New Month</b><p style="color:var(--mu);font-size:14px">Clears Dashboard, Supplies, Payments and Orders screens. Reports and backups keep all history.</p><button onclick="startNewMonthManual()">Start new month</button></div>
  <div class="card"><b style="color:var(--bad)">⚠ Data reset</b><p style="color:var(--mu);font-size:13px">Only use this if you want to remove all records from this device.</p><button class="d" onclick="eraseStep1()">Erase all data</button></div>
  <div class="card"><b>📱 Share App (QR Code)</b><p style="color:var(--mu);font-size:14px">Scan to open JUGNU Mineral Water. Download, print or share the QR code.</p><label>Application link used in the QR code</label><input id="aurl" value="${esc(appUrl())}" placeholder="https://jugnutechpk.github.io/jugnu-mineralwater/"><button class="s" onclick="saveAppUrl()">Save Link</button><button id="qrbtn" onclick="showQR()">Show QR Code</button></div>`}
@@ -1337,9 +1328,8 @@ function clearSnaps(){ask('Delete all automatic backup copies? (Your current rec
 const SEC='border-top:1px solid #dce6ed;margin-top:14px;padding-top:10px';
 function backupCard(){return '<div class="card" id="bkcard"><b style="font-size:17px">💾 Backup</b>'+
  '<div style="margin-top:8px"><b>1. Automatic backup</b><p class="ok" style="margin:4px 0">✅ ON - saved after every change, and before New Month and Erase. Nothing to press.</p><div id="snaplist"><small>Loading...</small></div></div>'+
- '<div style="'+SEC+'"><b>2. Google Drive backup</b>'+gdCard()+'</div>'+
- '<div style="'+SEC+'"><b>3. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
- '<div style="'+SEC+'"><b>4. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
+ '<div style="'+SEC+'"><b>2. Backup folder <small>(optional)</small></b>'+folderCard()+'</div>'+
+ '<div style="'+SEC+'"><b>3. Backup file</b><p style="color:var(--mu);font-size:14px;margin:4px 0">Keep a copy of your records safe. If you change phone or browser, use Restore to load that copy.</p><button onclick="backup()">⬇ Save Backup</button><button class="s" onclick="restoreUI()">📂 Restore from Backup</button><p style="color:var(--mu);font-size:12px;margin:8px 0 0">'+(bk().mode=='folder'&&canDir()?'Save Backup writes to your backup folder.':'Save Backup downloads one file to your Downloads folder. Keep it somewhere safe.')+'</p></div></div>'}
 function folderCard(){const b=bk(),f=b.mode=='folder'&&canDir(),st=String(b.status||''),last=b.last?new Date(b.last).toLocaleString('en-GB'):'-';let body;
  if(!canDir())body='<p style="color:var(--mu);font-size:14px">This browser cannot pick a folder. All backups are saved to your <b>Downloads</b> folder.</p>';
  else if(!f)body='<p style="color:var(--mu);font-size:14px"><b>Optional:</b> also save every backup to a folder on this device. Choose it once - after that copies are saved there automatically, with no prompts or downloads.</p><button onclick="pickFolder()">📁 Choose backup folder</button>';
@@ -1397,25 +1387,5 @@ function selfTest(){const bak=S,res=[],t=(n,ok)=>res.push(`<div class="${ok?'ok'
 if(window.addEventListener)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;if(view=='set')render()});
 async function installApp(){const e=window._ip;if(!e)return;e.prompt();try{await e.userChoice}catch(x){}window._ip=null;render()}
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-/* ---- Gmail sign-in (name + Gmail kept on this phone) + backup to Google Drive through the phone's Share menu ---- */
-const getUser=()=>{try{return JSON.parse(localStorage.getItem('jugnu_user')||'null')}catch(e){return null}};
-const shr=()=>{try{return localStorage.getItem('jugnu_shared')||''}catch(e){return''}};
-function gdRefresh(){const e=$('gdcard');if(e)e.outerHTML=gdCard()}
-function markShared(){try{localStorage.setItem('jugnu_shared',new Date().toISOString())}catch(e){}gdRefresh()}
-/* opens the phone's Share menu with the backup file: choose Drive, then your Gmail account and folder */
-async function shareBackup(){const txt=bkTxt(),name='Jugnu-Water-Backup-'+today()+'.json';
- for(const type of['application/json','text/plain']){try{const f=new File([txt],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'JUGNU Water Backup'});markShared();toast('Backup shared');return}}catch(e){if(e&&e.name=='AbortError')return}}
- dlBackup(true);toast('Sharing is not available here - backup file downloaded. Upload it to Google Drive.')}
-function gdCard(){const l=shr(),u=getUser(),due=!l||(Date.now()-new Date(l).getTime())>7*864e5,last=l?new Date(l).toLocaleString('en-GB'):'-';
- const w=!hasData()?'<p style="color:var(--mu)">Nothing to back up yet.</p>':due?'<p style="color:var(--warn);font-weight:600">⚠ Backup to Google Drive is due. Tap the button below.</p>':'<p class="ok">✅ Backup to Google Drive is up to date</p>';
- return '<div id="gdcard">'+w+'<p style="color:var(--mu);font-size:14px;margin:4px 0">Tap the button, choose <b>Drive</b> in the Share menu, then pick your Gmail account and folder.</p><p>Gmail: <b>'+esc(u?u.email:'-')+'</b><br>Last shared: <b>'+last+'</b></p><button onclick="shareBackup()">☁ Backup to Google Drive</button></div>'}
-function acctCard(){const u=getUser();if(!u)return '';return '<div class="card"><b>👤 Gmail Account</b><div style="margin-top:8px"><b>'+esc(u.name)+'</b><br><small>'+esc(u.email)+'</small></div><button class="s" onclick="gLogout()">Sign out</button></div>'}
-function gLogin(){const nm=$('lgn').value.trim(),em=$('lge').value.trim().toLowerCase(),m=$('lgmsg');
- if(!nm){m.textContent='Enter your name.';return}
- if(!/^[a-z0-9._%+-]+@(gmail|googlemail)\.com$/.test(em)){m.textContent='Enter your Gmail address, for example name@gmail.com.';return}
- try{localStorage.setItem('jugnu_user',JSON.stringify({email:em,name:nm,at:new Date().toISOString()}))}catch(e){m.textContent='Could not save the sign-in on this device.';return}
- m.textContent='';$('login').style.display='none';render();toast('Welcome '+nm)}
-function gLogout(){const u=getUser();ask('Sign out of '+(u?u.email:'this account')+'? Your records stay on this phone.',()=>{try{localStorage.removeItem('jugnu_user')}catch(e){}$('lgmsg').textContent='';$('login').style.display='flex';render()})}
-function authInit(){const u=getUser();$('login').style.display=u?'none':'flex';if(u){$('lgn').value=u.name;$('lge').value=u.email}}
-load().then(()=>{render();bkInit();authInit()});
+load().then(()=>{render();bkInit()});
 </script></body></html>
