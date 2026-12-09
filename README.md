@@ -1,2 +1,37 @@
-# Test-Project
-Only test the projects
+<p align="center"><img src="icon.png" width="128" alt="Nova Workspace icon"></p>
+
+# Nova Workspace
+
+A smart, single-file web app with a full page layout, named color palette, embossed buttons and a built-in page test center.
+
+![Nova Workspace screenshot](screenshot.png)
+
+## Run it
+Open `index.html` in any browser. No build step and no install.
+
+To publish it with GitHub Pages: **Settings → Pages → Deploy from a branch → `main` / root**.
+
+## Layout
+| Region | Location | Color |
+|---|---|---|
+| Navigation bar | Top, sticky, 60px | Sky Blue `#8ED1F5` |
+| Sidebar | Left, 240px | Mint Green `#C8EFC9` |
+| Breadcrumb bar | Top of main area | Peach `#FFE3C7` |
+| Main content | Right of sidebar, max 1080px | Sky Mist `#EEF8FE` |
+| Status bar | Bottom, fixed, 34px | Lavender `#E2D7FA` |
+| Smart Action button | Floating, bottom-right | Saffron `#E9A23B` |
+
+## Pages
+Dashboard · Page Layout · Color Palette · Buttons & Actions · Test Center · Account
+
+## Buttons
+Embossed 3D buttons with engraved text. They lift on hover, sink when pressed and ripple on click.
+Named shapes: **Pill, Rounded, Square, Leaf, Tab, Circle**. Pick one on the Buttons page to apply it everywhere.
+
+## Smart Action
+The yellow button in the bottom-right corner tests all six pages in one click and shows a summary.
+
+## Icon
+`icon.png` (512px) is the main app icon. `social-preview.png` (1280×640) is the GitHub banner: add it under **Settings → General → Social preview**.
+
+`icons/` holds the app icon as SVG plus PNGs (16–512px), `favicon.ico` and `apple-touch-icon.png`.
