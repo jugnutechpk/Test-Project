@@ -1,9 +1,9 @@
 /* Nova Workspace service worker: caches the app shell so Chrome treats it as installable and it works offline. */
-const CACHE = "nova-v3";
+const CACHE = "nova-v4";
 const SHELL = [
   "./", "./index.html", "./manifest.json",
-  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/nova-icon.svg",
-  "./icons/favicon.ico", "./icons/apple-touch-icon.png"
+  "./icon-192.png", "./icon-512.png", "./nova-icon.svg",
+  "./favicon.ico", "./apple-touch-icon.png"
 ];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -11,9 +11,9 @@
 <title>Nova Workspace</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="color-scheme" content="only light">
-<link rel="icon" href="icons/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="icons/nova-icon.svg">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="nova-icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
@@ -273,7 +273,7 @@ tr:last-child td{border-bottom:0}
   <button class="icon-btn hamburger" id="btnMenu" aria-label="Open menu">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
   </button>
-  <div class="brand"><img class="brand-icon" src="icons/icon-192.png" width="34" height="34" alt="">Nova Workspace</div>
+  <div class="brand"><img class="brand-icon" src="icon-192.png" width="34" height="34" alt="">Nova Workspace</div>
   <nav class="nav-links" id="topLinks">
     <a href="#dashboard" data-page="dashboard">Dashboard</a>
     <a href="#tests" data-page="tests">Test Center</a>
@@ -501,10 +501,10 @@ tr:last-child td{border-bottom:0}
       <section class="page" id="page-about" data-title="About" hidden>
         <div class="page-head"><div><h1>About</h1><p>What Nova Workspace is, what it contains, how to install it and how it handles your data.</p></div></div>
         <div class="card about-hero">
-          <img src="icons/icon-192.png" width="84" height="84" alt="Nova Workspace icon">
+          <img src="icon-192.png" width="84" height="84" alt="Nova Workspace icon">
           <div>
             <h2>Nova Workspace</h2>
-            <p class="hint" style="margin:2px 0 10px"><span id="verLine">Version 1.2</span> · Released Dec 9, 2026 · Single-file web app · Works offline once installed</p>
+            <p class="hint" style="margin:2px 0 10px"><span id="verLine">Version 1.3</span> · Released Dec 9, 2026 · Single-file web app · Works offline once installed</p>
             <p>Nova Workspace is a compact app shell: a sticky navigation bar, a sidebar, a breadcrumb bar, a main content area and a status bar. It shows how a named color palette, embossed buttons and a built-in page test center fit together in one page, with no build step and no dependencies.</p>
             <div class="btn-row" style="margin-top:14px">
               <button class="btn btn-primary" id="btnInstall" hidden>Install app</button>
@@ -545,9 +545,9 @@ tr:last-child td{border-bottom:0}
           <div class="card">
             <h2>Technical details</h2>
             <table><tbody>
-              <tr><td><b>Version</b></td><td class="mono">1.2</td></tr>
+              <tr><td><b>Version</b></td><td class="mono">1.3</td></tr>
               <tr><td><b>Release date</b></td><td>December 9, 2026</td></tr>
-              <tr><td><b>Cache</b></td><td class="mono">nova-v3</td></tr>
+              <tr><td><b>Cache</b></td><td class="mono">nova-v4</td></tr>
               <tr><td><b>Built with</b></td><td>HTML, CSS and vanilla JavaScript</td></tr>
               <tr><td><b>Fonts</b></td><td>Space Grotesk, Inter, JetBrains Mono</td></tr>
               <tr><td><b>Themes</b></td><td>Light and dark</td></tr>
@@ -556,13 +556,15 @@ tr:last-child td{border-bottom:0}
               <tr><td><b>Secure (https)</b></td><td id="chkHttps">…</td></tr>
               <tr><td><b>Service worker</b></td><td id="chkSw">…</td></tr>
               <tr><td><b>Manifest</b></td><td id="chkMan">…</td></tr>
+              <tr><td><b>Icons</b></td><td id="chkIcon">…</td></tr>
             </tbody></table>
           </div>
         </div>
               <div class="card">
           <h2>Version history</h2>
           <table><tbody>
-            <tr><td style="width:90px"><span class="pill pass">1.2</span></td><td><b>Dec 9, 2026</b> · Install check on the About page (https, service worker, manifest), version history, release date and cache version.</td></tr>
+            <tr><td style="width:90px"><span class="pill pass">1.3</span></td><td><b>Dec 9, 2026</b> · All icons moved to the top folder so install works even when the icons folder is not uploaded. Install check now tests the icons too.</td></tr>
+            <tr><td><span class="pill idle">1.2</span></td><td><b>Dec 9, 2026</b> · Install check on the About page (https, service worker, manifest), version history, release date and cache version.</td></tr>
             <tr><td><span class="pill idle">1.1</span></td><td><b>Dec 9, 2026</b> · Installable app: service worker, offline use, updated manifest with maskable icons, Install app button. New About page.</td></tr>
             <tr><td><span class="pill idle">1.0</span></td><td><b>Dec 9, 2026</b> · First release: app shell, color palette, embossed buttons, Test Center, Account page and light/dark themes.</td></tr>
           </tbody></table>
@@ -756,6 +758,9 @@ aboutStatus();
 (async()=>{const ok=t=>"✓ "+t,no=t=>"✗ "+t;
   $("#chkHttps").textContent=window.isSecureContext?ok(location.protocol==="https:"?"Yes":"Yes (localhost)"):no("No. Open the site with https://");
   try{const r=await fetch("manifest.json",{cache:"no-store"});const m=await r.json();$("#chkMan").textContent=r.ok&&m.icons?ok("Found, "+m.icons.length+" icons"):no("Invalid")}catch(e){$("#chkMan").textContent=no("manifest.json not found. Upload it next to index.html")}
+  try{const m=await (await fetch("manifest.json",{cache:"no-store"})).json();const bad=[];
+    for(const i of m.icons){if(i.src.endsWith(".svg"))continue;const r=await fetch(i.src,{cache:"no-store"});if(!r.ok)bad.push(i.src)}
+    $("#chkIcon").textContent=bad.length?no("Missing: "+[...new Set(bad)].join(", ")):ok("All icon files load")}catch(e){$("#chkIcon").textContent=no("Could not check icons")}
   if(!("serviceWorker" in navigator)){$("#chkSw").textContent=no("Not supported here (needs https, not a preview frame)");return}
   try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))]);const reg=await navigator.serviceWorker.getRegistration();$("#chkSw").textContent=reg&&reg.active?ok("Active"):reg?ok("Registered, reload once"):no("Not registered. Upload sw.js next to index.html")}catch(e){$("#chkSw").textContent=no("Blocked in this frame. Open the site in its own tab")}
 })();

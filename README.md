@@ -34,7 +34,7 @@ The yellow button in the bottom-right corner tests all seven pages in one click 
 ## Icon
 `icon.png` (512px) is the main app icon. `social-preview.png` (1280×640) is the GitHub banner: add it under **Settings → General → Social preview**.
 
-`icons/` holds the app icon as SVG plus PNGs (16–512px), `favicon.ico` and `apple-touch-icon.png`.
+The icons used by the app (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`, `favicon.ico`, `nova-icon.svg`) sit in the top folder next to `index.html`, so install works even if folders are not uploaded.
 
 ## Install as an app
 Served over HTTPS (GitHub Pages works), Chrome offers **Install app** (address bar on desktop, ⋮ menu on Android). On iPhone use Share → Add to Home Screen. The **About** page shows install status and an Install button when the browser allows it.
@@ -46,3 +46,4 @@ No server, accounts or analytics. Theme, button shape and name are stored in thi
 - **1.2** (Dec 9, 2026): install check and version history on the About page.
 - **1.1**: installable app with service worker and offline use; About page.
 - **1.0**: first release.
+- **1.3**: icons moved to the top folder so the app installs without the `icons/` folder.
