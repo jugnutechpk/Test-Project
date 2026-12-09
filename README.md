@@ -41,3 +41,8 @@ Served over HTTPS (GitHub Pages works), Chrome offers **Install app** (address b
 
 ## Privacy
 No server, accounts or analytics. Theme, button shape and name are stored in this browser only. Fonts load from Google Fonts when online; a service worker caches the app for offline use.
+
+## Version history
+- **1.2** (Dec 9, 2026): install check and version history on the About page.
+- **1.1**: installable app with service worker and offline use; About page.
+- **1.0**: first release.

@@ -504,7 +504,7 @@ tr:last-child td{border-bottom:0}
           <img src="icons/icon-192.png" width="84" height="84" alt="Nova Workspace icon">
           <div>
             <h2>Nova Workspace</h2>
-            <p class="hint" style="margin:2px 0 10px">Version 1.1 · Single-file web app · Works offline once installed</p>
+            <p class="hint" style="margin:2px 0 10px"><span id="verLine">Version 1.2</span> · Released Dec 9, 2026 · Single-file web app · Works offline once installed</p>
             <p>Nova Workspace is a compact app shell: a sticky navigation bar, a sidebar, a breadcrumb bar, a main content area and a status bar. It shows how a named color palette, embossed buttons and a built-in page test center fit together in one page, with no build step and no dependencies.</p>
             <div class="btn-row" style="margin-top:14px">
               <button class="btn btn-primary" id="btnInstall" hidden>Install app</button>
@@ -545,14 +545,27 @@ tr:last-child td{border-bottom:0}
           <div class="card">
             <h2>Technical details</h2>
             <table><tbody>
-              <tr><td><b>Version</b></td><td class="mono">1.1</td></tr>
+              <tr><td><b>Version</b></td><td class="mono">1.2</td></tr>
+              <tr><td><b>Release date</b></td><td>December 9, 2026</td></tr>
+              <tr><td><b>Cache</b></td><td class="mono">nova-v3</td></tr>
               <tr><td><b>Built with</b></td><td>HTML, CSS and vanilla JavaScript</td></tr>
               <tr><td><b>Fonts</b></td><td>Space Grotesk, Inter, JetBrains Mono</td></tr>
               <tr><td><b>Themes</b></td><td>Light and dark</td></tr>
               <tr><td><b>Display mode</b></td><td id="abMode">Browser tab</td></tr>
               <tr><td><b>Connection</b></td><td id="abNet">Online</td></tr>
+              <tr><td><b>Secure (https)</b></td><td id="chkHttps">…</td></tr>
+              <tr><td><b>Service worker</b></td><td id="chkSw">…</td></tr>
+              <tr><td><b>Manifest</b></td><td id="chkMan">…</td></tr>
             </tbody></table>
           </div>
+        </div>
+              <div class="card">
+          <h2>Version history</h2>
+          <table><tbody>
+            <tr><td style="width:90px"><span class="pill pass">1.2</span></td><td><b>Dec 9, 2026</b> · Install check on the About page (https, service worker, manifest), version history, release date and cache version.</td></tr>
+            <tr><td><span class="pill idle">1.1</span></td><td><b>Dec 9, 2026</b> · Installable app: service worker, offline use, updated manifest with maskable icons, Install app button. New About page.</td></tr>
+            <tr><td><span class="pill idle">1.0</span></td><td><b>Dec 9, 2026</b> · First release: app shell, color palette, embossed buttons, Test Center, Account page and light/dark themes.</td></tr>
+          </tbody></table>
         </div>
       </section>
     </div>
@@ -739,6 +752,13 @@ window.addEventListener("appinstalled",()=>{deferredInstall=null;aboutStatus();t
 window.addEventListener("online",aboutStatus);window.addEventListener("offline",aboutStatus);
 $("#btnInstall").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;aboutStatus()};
 aboutStatus();
+/* install check: shows which requirement fails on the live site */
+(async()=>{const ok=t=>"✓ "+t,no=t=>"✗ "+t;
+  $("#chkHttps").textContent=window.isSecureContext?ok(location.protocol==="https:"?"Yes":"Yes (localhost)"):no("No. Open the site with https://");
+  try{const r=await fetch("manifest.json",{cache:"no-store"});const m=await r.json();$("#chkMan").textContent=r.ok&&m.icons?ok("Found, "+m.icons.length+" icons"):no("Invalid")}catch(e){$("#chkMan").textContent=no("manifest.json not found. Upload it next to index.html")}
+  if(!("serviceWorker" in navigator)){$("#chkSw").textContent=no("Not supported here (needs https, not a preview frame)");return}
+  try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))]);const reg=await navigator.serviceWorker.getRegistration();$("#chkSw").textContent=reg&&reg.active?ok("Active"):reg?ok("Registered, reload once"):no("Not registered. Upload sw.js next to index.html")}catch(e){$("#chkSw").textContent=no("Blocked in this frame. Open the site in its own tab")}
+})();
 
 /* ---------- PWA: service worker (needs https or localhost) ---------- */
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));

@@ -1,5 +1,5 @@
 /* Nova Workspace service worker: caches the app shell so Chrome treats it as installable and it works offline. */
-const CACHE = "nova-v2";
+const CACHE = "nova-v3";
 const SHELL = [
   "./", "./index.html", "./manifest.json",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/nova-icon.svg",
