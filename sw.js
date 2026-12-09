@@ -1,39 +1,22 @@
-/* JUGNU Mineral Water – offline service worker */
-const CACHE = 'jugnu-water-v9';
-const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon-32.png'];
-
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+/* Nova Workspace service worker: caches the app shell so Chrome treats it as installable and it works offline. */
+const CACHE = "nova-v2";
+const SHELL = [
+  "./", "./index.html", "./manifest.json",
+  "./icons/icon-192.png", "./icons/icon-512.png", "./icons/nova-icon.svg",
+  "./icons/favicon.ico", "./icons/apple-touch-icon.png"
+];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  // Pages: network first (so updates arrive), fall back to cache offline
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put('index.html', copy));
-        return res;
-      }).catch(() => caches.match('index.html').then(r => r || caches.match('./')))
-    );
-    return;
-  }
-  // Other assets: cache first
+self.addEventListener("fetch", e => {
+  if (e.request.method !== "GET") return;
   e.respondWith(
-    caches.match(req).then(hit => hit || fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put(req, copy));
+    fetch(e.request).then(res => {
+      if (res && (res.ok || res.type === "opaque")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
       return res;
-    }))
+    }).catch(() => caches.match(e.request).then(r => r || caches.match("./index.html")))
   );
 });

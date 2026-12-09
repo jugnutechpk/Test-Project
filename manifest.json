@@ -1,14 +1,23 @@
 {
+  "id": "./index.html",
   "name": "Nova Workspace",
   "short_name": "Nova",
   "description": "Smart web app with navbar, sidebar, named colors, embossed buttons and a page test center.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#EEF8FE",
   "theme_color": "#8ED1F5",
+  "categories": ["productivity", "utilities"],
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
     { "src": "icons/nova-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "screenshots": [
+    { "src": "screenshot.png", "sizes": "1280x760", "type": "image/png", "form_factor": "wide", "label": "Nova Workspace dashboard" }
   ]
 }

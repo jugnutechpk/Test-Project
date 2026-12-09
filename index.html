@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#8ED1F5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nova">
 <link rel="manifest" href="manifest.json">
 <title>Nova Workspace</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -242,6 +245,10 @@ tr:last-child td{border-bottom:0}
 
 .page{display:flex;flex-direction:column;gap:22px}
 
+.about-hero{display:flex;gap:20px;align-items:flex-start}
+.about-hero img{border-radius:18px;flex:none;filter:drop-shadow(0 3px 6px rgba(11,46,74,.25))}
+@media (max-width:560px){.about-hero{flex-direction:column}}
+
 /* ---------- Responsive ---------- */
 @media (max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.nav-links{display:none}}
 @media (max-width:760px){
@@ -302,8 +309,9 @@ tr:last-child td{border-bottom:0}
     <div>
       <div class="side-label">Quality</div>
       <nav class="side-nav">
-        <a href="#tests" data-page="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Test Center<span class="count" id="sideCount">0/5</span></a>
+        <a href="#tests" data-page="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Test Center<span class="count" id="sideCount">0/7</span></a>
         <a href="#account" data-page="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</a>
+        <a href="#about" data-page="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>About</a>
       </nav>
     </div>
     <div class="side-foot">
@@ -328,8 +336,8 @@ tr:last-child td{border-bottom:0}
           </div>
         </div>
         <div class="grid g4">
-          <div class="card stat"><div class="label">Pages</div><div class="value">6</div><div class="sub">in this app</div></div>
-          <div class="card stat"><div class="label">Tests passed</div><div class="value" id="statPassed">0</div><div class="sub" id="statPassedSub">of 6 page checks</div></div>
+          <div class="card stat"><div class="label">Pages</div><div class="value" id="statPages">7</div><div class="sub">in this app</div></div>
+          <div class="card stat"><div class="label">Tests passed</div><div class="value" id="statPassed">0</div><div class="sub" id="statPassedSub">of 7 page checks</div></div>
           <div class="card stat"><div class="label">Tasks</div><div class="value" id="statTasks">3</div><div class="sub">open today</div></div>
           <div class="card stat"><div class="label">Last test run</div><div class="value" id="statLast" style="font-size:1.3rem">Never</div><div class="sub">local time</div></div>
         </div>
@@ -488,6 +496,65 @@ tr:last-child td{border-bottom:0}
           </form>
         </div>
       </section>
+
+      <!-- ABOUT -->
+      <section class="page" id="page-about" data-title="About" hidden>
+        <div class="page-head"><div><h1>About</h1><p>What Nova Workspace is, what it contains, how to install it and how it handles your data.</p></div></div>
+        <div class="card about-hero">
+          <img src="icons/icon-192.png" width="84" height="84" alt="Nova Workspace icon">
+          <div>
+            <h2>Nova Workspace</h2>
+            <p class="hint" style="margin:2px 0 10px">Version 1.1 · Single-file web app · Works offline once installed</p>
+            <p>Nova Workspace is a compact app shell: a sticky navigation bar, a sidebar, a breadcrumb bar, a main content area and a status bar. It shows how a named color palette, embossed buttons and a built-in page test center fit together in one page, with no build step and no dependencies.</p>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn-primary" id="btnInstall" hidden>Install app</button>
+              <span class="pill idle" id="installState">Checking install status…</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h2>What's inside</h2>
+            <table><tbody>
+              <tr><td><b>Dashboard</b></td><td>Stats, open tasks and an activity log</td></tr>
+              <tr><td><b>Page Layout</b></td><td>Map of every region, its size and phone behavior</td></tr>
+              <tr><td><b>Color Palette</b></td><td>15 named colors; click one to copy its hex</td></tr>
+              <tr><td><b>Buttons &amp; Actions</b></td><td>Embossed buttons in five pickable shapes</td></tr>
+              <tr><td><b>Test Center</b></td><td>Page checks, run one by one or with Smart Action</td></tr>
+              <tr><td><b>Account</b></td><td>Name, email and theme preferences</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Install as an app</h2>
+            <table><tbody>
+              <tr><td><b>Desktop Chrome</b></td><td>Click the install icon at the right end of the address bar, or use the Install button here</td></tr>
+              <tr><td><b>Android Chrome</b></td><td>Menu ⋮ → <i>Install app</i></td></tr>
+              <tr><td><b>iPhone Safari</b></td><td>Share → <i>Add to Home Screen</i></td></tr>
+              <tr><td><b>Requirement</b></td><td>The page must be opened over <span class="mono">https://</span> (GitHub Pages is)</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Your data and privacy</h2>
+            <table><tbody>
+              <tr><td><b>Stored locally</b></td><td>Theme, button shape and your name stay in this browser (<span class="mono">localStorage</span>)</td></tr>
+              <tr><td><b>No server</b></td><td>Nothing is sent anywhere; there are no accounts, trackers or analytics</td></tr>
+              <tr><td><b>External request</b></td><td>Fonts load from Google Fonts when online</td></tr>
+              <tr><td><b>Offline</b></td><td>A service worker caches the app so it opens without a connection</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Technical details</h2>
+            <table><tbody>
+              <tr><td><b>Version</b></td><td class="mono">1.1</td></tr>
+              <tr><td><b>Built with</b></td><td>HTML, CSS and vanilla JavaScript</td></tr>
+              <tr><td><b>Fonts</b></td><td>Space Grotesk, Inter, JetBrains Mono</td></tr>
+              <tr><td><b>Themes</b></td><td>Light and dark</td></tr>
+              <tr><td><b>Display mode</b></td><td id="abMode">Browser tab</td></tr>
+              <tr><td><b>Connection</b></td><td id="abNet">Online</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 </div>
@@ -501,7 +568,7 @@ tr:last-child td{border-bottom:0}
 <footer class="statusbar" id="statusbar">
   <span><i class="sb-dot"></i>Ready</span>
   <span id="sbPage">Page: Dashboard</span>
-  <span id="sbTests" class="sb-hide">Tests: 0/6</span>
+  <span id="sbTests" class="sb-hide">Tests: 0/7</span>
   <span id="sbShape" class="sb-hide">Buttons: Rounded</span>
   <span class="sb-right" id="sbClock"></span>
 </footer>
@@ -513,7 +580,7 @@ tr:last-child td{border-bottom:0}
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const PAGES=["dashboard","layout","colors","buttons","tests","account"];
+const PAGES=["dashboard","layout","colors","buttons","tests","account","about"];
 const now=()=>new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -571,7 +638,7 @@ function copyText(txt,msg){const done=()=>toast(msg,"ok");
 let count=0,toggled=false;
 const ACTIONS={
   "save":b=>busy(b,"Saving…",()=>{toast("Saved","ok");log("Saved changes")}),
-  "export":b=>busy(b,"Exporting…",()=>{const p=Object.values(results).filter(r=>r==="pass").length;modal("Report ready",`App summary: 6 pages, ${p} passed tests, ${tasks.filter(k=>!k.d).length} open tasks.`,[{label:"Done",cls:"btn-primary"}]);log("Exported report")}),
+  "export":b=>busy(b,"Exporting…",()=>{const p=Object.values(results).filter(r=>r==="pass").length;modal("Report ready",`App summary: ${PAGES.length} pages, ${p} passed tests, ${tasks.filter(k=>!k.d).length} open tasks.`,[{label:"Done",cls:"btn-primary"}]);log("Exported report")}),
   "highlight":b=>{const c=b.closest(".card");c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px var(--saffron)";setTimeout(()=>c.style.boxShadow="",900);toast("Highlighted")},
   "approve":()=>{toast("Approved","ok");log("Approved item")},
   "engrave":()=>{toast("Inner text button pressed");log("Pressed the debossed button")},
@@ -600,7 +667,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-shape-pick
 
 /* ---------- tests ---------- */
 const results={},lastMs={};PAGES.forEach(p=>results[p]="idle");
-const DESC={dashboard:"Stats, tasks and activity log",layout:"Layout map, regions and bar colors",colors:"All 15 named swatches",buttons:"Embossed buttons and 6 named shapes",tests:"This test page",account:"Profile form fields"};
+const DESC={dashboard:"Stats, tasks and activity log",layout:"Layout map, regions and bar colors",colors:"All 15 named swatches",buttons:"Embossed buttons and 6 named shapes",tests:"This test page",account:"Profile form fields",about:"About card, install and privacy info"};
 function renderTests(){const box=$("#testList");box.innerHTML="<h2>Pages</h2>";
   PAGES.forEach(p=>{const r=results[p];const row=document.createElement("div");row.className="test-row";
     const lbl={idle:"Not run",run:"Running",pass:"Passed",fail:"Failed"}[r];
@@ -619,6 +686,7 @@ async function testPage(p,single){
   if(p==="buttons")checks.push(["5 shape pickers",sec.querySelectorAll("[data-shape-pick]").length===5]);
   if(p==="layout")checks.push(["bar colors listed",sec.textContent.includes("Lavender")]);
   if(p==="account")checks.push(["form fields present",!!sec.querySelector("#fName")&&!!sec.querySelector("#fEmail")]);
+  if(p==="about")checks.push(["about card present",!!sec.querySelector(".about-hero")]);
   if(p==="dashboard")checks.push(["stat tiles present",sec.querySelectorAll(".stat").length===4]);
   checks.push(["sidebar link works",!!$(`.side-nav a[data-page="${p}"]`)]);
   await wait(250+Math.random()*250);
@@ -656,6 +724,24 @@ renderTasks();renderTests();updateHealth();log("App opened");
 setShape(store.get("nova-shape")||"rounded",true);
 const tick=()=>$("#sbClock").textContent=now();tick();setInterval(tick,1000);
 show(location.hash.slice(1));
+
+/* ---------- About page: install button + status ---------- */
+let deferredInstall=null;
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function aboutStatus(){const st=$("#installState");
+  if(installed()){st.className="pill pass";st.textContent="Running as an installed app";$("#abMode").textContent="Installed app (standalone)"}
+  else if(deferredInstall){st.className="pill idle";st.textContent="Ready to install"}
+  else{st.className="pill run";st.textContent="Install from your browser menu";}
+  $("#btnInstall").hidden=!deferredInstall||installed();
+  $("#abNet").textContent=navigator.onLine?"Online":"Offline (using cached copy)"}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;aboutStatus()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;aboutStatus();toast("Nova installed","ok");log("App installed")});
+window.addEventListener("online",aboutStatus);window.addEventListener("offline",aboutStatus);
+$("#btnInstall").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;aboutStatus()};
+aboutStatus();
+
+/* ---------- PWA: service worker (needs https or localhost) ---------- */
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
 
 </body>

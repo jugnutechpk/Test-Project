@@ -22,16 +22,22 @@ To publish it with GitHub Pages: **Settings → Pages → Deploy from a branch �
 | Smart Action button | Floating, bottom-right | Saffron `#E9A23B` |
 
 ## Pages
-Dashboard · Page Layout · Color Palette · Buttons & Actions · Test Center · Account
+Dashboard · Page Layout · Color Palette · Buttons & Actions · Test Center · Account · About
 
 ## Buttons
 Embossed 3D buttons with engraved text. They lift on hover, sink when pressed and ripple on click.
 Named shapes: **Pill, Rounded, Square, Leaf, Tab, Circle**. Pick one on the Buttons page to apply it everywhere.
 
 ## Smart Action
-The yellow button in the bottom-right corner tests all six pages in one click and shows a summary.
+The yellow button in the bottom-right corner tests all seven pages in one click and shows a summary.
 
 ## Icon
 `icon.png` (512px) is the main app icon. `social-preview.png` (1280×640) is the GitHub banner: add it under **Settings → General → Social preview**.
 
 `icons/` holds the app icon as SVG plus PNGs (16–512px), `favicon.ico` and `apple-touch-icon.png`.
+
+## Install as an app
+Served over HTTPS (GitHub Pages works), Chrome offers **Install app** (address bar on desktop, ⋮ menu on Android). On iPhone use Share → Add to Home Screen. The **About** page shows install status and an Install button when the browser allows it.
+
+## Privacy
+No server, accounts or analytics. Theme, button shape and name are stored in this browser only. Fonts load from Google Fonts when online; a service worker caches the app for offline use.
