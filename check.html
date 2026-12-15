@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.webmanifest"><title>Install check</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;margin:0;padding:16px;background:#e8f6fd;color:#0a2a40}h1{font-size:20px}li{margin:6px 0;list-style:none;padding:8px 10px;border-radius:8px;background:#fff}.ok{border-left:6px solid #1d7a46}.bad{border-left:6px solid #b3261e}button{font:600 16px system-ui;padding:12px 18px;border-radius:12px;border:0;background:#0369a1;color:#fff;margin:8px 0}</style></head><body>
+<h1>Install check</h1><p>JUGNU Plaza Account · Version 1.0 · Build 14-12-2026</p><ul id="r"></ul><button id="b" hidden>Install app</button><p><a href="./">Open the app</a></p>
+<script>
+const r=document.getElementById('r');const add=(t,ok)=>{const l=document.createElement('li');l.className=ok?'ok':'bad';l.textContent=(ok?'OK: ':'PROBLEM: ')+t;r.appendChild(l)};
+let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;const b=document.getElementById('b');b.hidden=false;b.onclick=()=>ev.prompt();add('Chrome says this app can be installed. Press Install app.',true)});
+(async()=>{
+ add('Secure address (https): '+location.protocol,location.protocol==='https:'||location.hostname==='localhost');
+ try{const m=await fetch('manifest.webmanifest',{cache:'no-store'});add('manifest.webmanifest found ('+m.status+')',m.ok);if(m.ok){const j=await m.json();add('Name: '+j.name,!!j.name);for(const i of j.icons||[]){try{const x=await fetch(i.src,{cache:'no-store'});add('Icon '+i.src+' ('+x.status+')',x.ok)}catch(e){add('Icon '+i.src+' not found',false)}}}}catch(e){add('manifest.webmanifest not found. Upload it to the same folder as index.html.',false)}
+ for(const f of ['index.html','sw.js','icon-192.png','icon-512.png']){try{const x=await fetch(f,{cache:'no-store'});add(f+' ('+x.status+')',x.ok)}catch(e){add(f+' missing',false)}}
+ if('serviceWorker' in navigator){try{const g=await navigator.serviceWorker.register('sw.js');add('Service worker registered',true);await navigator.serviceWorker.ready;add('Service worker active',true)}catch(e){add('Service worker failed: '+e.message,false)}}else add('Service worker not supported in this browser',false);
+ add('Opened as installed app: '+(matchMedia('(display-mode: standalone)').matches?'yes':'no'),true);
+ setTimeout(()=>{if(!ev)add('Chrome has not offered install yet. Reload this page once, wait 10 seconds, then use Chrome menu > Install app.',false)},6000);
+})();
+</script></body></html>
