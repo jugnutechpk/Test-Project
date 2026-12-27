@@ -269,6 +269,7 @@ function setupPage(){
   const demoNow=mode==='demo';
   return`<section class="card"><h2>${demoNow?'Set up your plaza':'Start a new plaza'}</h2><p class="mut">${demoNow?'Enter your floors, flats and opening balances. This replaces the example.':'Creates a fresh set of flats. It replaces the current records.'}</p><p class="row"><button class="${demoNow?'pri':''}" data-a="wipe">${demoNow?'Set up my plaza':'Start a new plaza'}</button>${demoNow?'':'<button data-a="config">Edit plaza</button>'}</p></section>
   ${(()=>{const s=cfg(),m=flats().find(f=>f.id===s.mgrFlat);return demoNow?'':`<section class="card"><h2>Plaza ${esc((s.mgrRole||'Manager').toLowerCase())}</h2><p>${m?`<b>${esc(m.name)}</b> · Flat ${esc(m.no)}${m.phone?' · '+esc(m.phone):''}`:'<span class="mut">Not nominated yet. Press Edit plaza and choose a flat owner.</span>'}</p></section>`})()}
+  ${cloudUser?`<section class="card"><h2>Google account</h2><p>Signed in as <b>${esc(cloudUser.email)}</b></p><p class="mut">Records are saved online under this account.</p><p><button data-a="signout">Sign out</button></p></section>`:''}
   <section class="card"><h2>Backup</h2><p class="mut">Auto-save is on: every change is saved at once, and a temporary copy is kept when you close the app.${mode==='local'?' Records are kept on this device only.':''}</p><p class="${changes||!lastBk()?"warn":"ok"} bk">${lastBk()?'Last backup: '+new Date(lastBk()).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'No backup saved yet'}${changes?' · '+changes+' change'+(changes>1?'s':'')+' since then':''}</p><p class="mut">Press Download backup and choose the folder on your phone or computer where the file is kept.</p><p class="row"><button data-a="backup">Download backup</button><label class="btn">Restore backup<input type="file" id="restore" accept=".json,application/json,text/plain,.txt" hidden></label></p></section>
   ${`<section class="card"><h2 style="color:var(--bad)">${demoNow?'Erase demo data':'Erase all data'}</h2><p class="mut">${demoNow?'Removes the example plaza so you can start clean. You will be asked twice.':'Deletes every record. You will be asked twice.'}</p><p><button class="danger" data-a="erase">${demoNow?'Erase demo data':'Erase all data'}</button></p></section>`}
   <section class="card"><h2>Monthly routine</h2><p>1. Create the month's bills on Bills.<br>2. Receive payments and add expenses on the day they happen.<br>3. After the due day, add late fees and send reminders from the flat's page.<br>4. At month end, download the reports.</p><p class="mut">Entered something wrong? Press Cancel on it. It stays on the list, crossed out.</p></section>
@@ -522,6 +523,7 @@ const A={
     confirmed=false;dlg.close();location.hash='flats';toast('Plaza created. Add resident names, then create bills.')},'You can change every flat afterwards.'),
   csv:()=>{const R=report(),cell=v=>{let s=String(v??'');if(typeof v!=='number'&&/^[=+\-@]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
     download(ui.rep+'-'+ui.m+'.csv','﻿'+[R.h.map(h=>h.replace(/^>/,'')),...R.r].map(r=>r.map(cell).join(',')).join('\r\n'))},
+  signout:()=>cloudOut(),
   backup:async()=>{if(mode==='demo')toast('This is the example plaza. Set up your plaza first to back up your own records.');if(await download('backup-'+today()+'.json',JSON.stringify(docs))){LS.set('rma_bk',new Date().toISOString());changes=0;LS.set('rma_chg',0);if(dlg.open)dlg.close();toast('Backup saved');if(location.hash==='#setup')render()}},
   erase:()=>{dlg.innerHTML=`<h2 style="color:var(--bad)">Erase all data?</h2><p><b>Warning:</b> every flat, bill, payment and expense will be deleted. This cannot be undone.</p><p class="mut">Save a backup first so you can restore it later.</p><p class="row"><button data-a="backup">Save backup first</button></p><p class="row between"><button data-a="close">Cancel</button><button class="pri danger" data-a="erase2">Continue</button></p>`;dlg.showModal()},
   erase2:()=>{dlg.innerHTML=`<h2 style="color:var(--bad)">Final check</h2><p>Type <b>ERASE</b> below to delete everything.</p><p><input id="ec" autocomplete="off" placeholder="ERASE"></p><p id="em" class="mut"></p><p class="row between"><button data-a="close">Cancel</button><button class="pri danger" id="eg">Erase everything</button></p>`;dlg.showModal();
@@ -566,12 +568,45 @@ document.addEventListener('change',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='head')location.hash='setup'});
 addEventListener('hashchange',()=>{page=location.hash.slice(1)||'home';render();scrollTo(0,0)});
 
+/* ---------- Google login + online save (Firebase) ---------- */
+const FB={apiKey:"AIzaSyD8Fx7_hLMSuKY3TC7SHMZTTCvvAPJMZQY",authDomain:"jugnu-plaza.firebaseapp.com",projectId:"jugnu-plaza",storageBucket:"jugnu-plaza.firebasestorage.app",messagingSenderId:"725583456301",appId:"1:725583456301:web:4f8977b9c34448102930a4"};
+let cloudUser=null,cloudOut=null;
+function gate(html){let g=$('#gate');if(!g){g=document.createElement('div');g.id='gate';g.style.cssText='position:fixed;inset:0;z-index:999;background:#e8f6fd;color:#0a2a40;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';document.body.appendChild(g)}g.innerHTML='<div><h2>JUGNU Plaza Account</h2>'+html+'</div>';return g}
+async function cloud(){
+  let A0,U,F;
+  try{const v='https://www.gstatic.com/firebasejs/13.5.1/firebase-';[A0,U,F]=await Promise.all([import(v+'app.js'),import(v+'auth.js'),import(v+'firestore.js')])}
+  catch(e){if(!LS.get('rma_uid'))return null;gate('<p>Connect to the internet and try again.</p><p><button class="pri" onclick="location.reload()">Try again</button></p>');return new Promise(()=>{})}
+  const app=A0.initializeApp(FB),auth=U.getAuth(app);
+  const fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()}),ignoreUndefinedProperties:true});
+  cloudUser=await new Promise(done=>{const stop=U.onAuthStateChanged(auth,u=>{
+    if(u){stop();$('#gate')?.remove();return done(u)}
+    gate('<p>Sign in to save your records online.</p><p><button class="pri" id="gin">Sign in with Google</button></p><p id="gmsg"></p>');
+    $('#gin').onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>{$('#gmsg').textContent='Sign in did not finish ('+(e.code||e.message)+').'});
+  })});
+  LS.set('rma_uid',cloudUser.uid);
+  cloudOut=async()=>{await U.signOut(auth);try{localStorage.removeItem('rma_uid');localStorage.removeItem('rma_tmp')}catch(e){}location.reload()};
+  const col=F.collection(fs,'users',cloudUser.uid,'book'),ref=id=>F.doc(col,id);
+  /* first sign-in: offer to copy records already on this phone */
+  try{let old=null;try{old=JSON.parse(LS.get('rma'))}catch(e){}
+    if(old?.settings&&!LS.get('rma_moved')&&!(await F.getDocFromServer(ref('settings'))).exists()&&confirm('Copy the records saved on this phone to '+cloudUser.email+'?')){
+      const batch=F.writeBatch(fs);for(const k in old)batch.set(ref(k),old[k]);await batch.commit();LS.set('rma_moved','1')}
+  }catch(e){toast('Old records were not copied. Reload to try again.')}
+  /* empty objects would overwrite saved items when merging, so drop them */
+  const prune=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v&&typeof v==='object'&&!Array.isArray(v)?prune(v):v]).filter(([,v])=>!(v&&typeof v==='object'&&!Array.isArray(v)&&!Object.keys(v).length)));
+  /* offline writes are kept on the phone and sent later, so do not wait for them */
+  const send=p=>{if(navigator.onLine)return p;p.catch(()=>toast('A change could not be saved online.'));return Promise.resolve()};
+  return{
+    doc:path=>{const r=ref(path.split('/')[1]);return{set:d=>send(F.setDoc(r,d)),update:d=>send(F.setDoc(r,prune(d),{merge:true})),delete:()=>send(F.deleteDoc(r))}},
+    collection:()=>({onSnapshot:(next,fail)=>F.onSnapshot(col,{includeMetadataChanges:true},snap=>next({docs:snap.docs,metadata:{fromCache:snap.metadata.fromCache&&!snap.docs.some(d=>d.id==='settings')}}),fail)})
+  };
+}
+
 /* ---------- start ---------- */
 function local(){let d=null;try{d=JSON.parse(localStorage.getItem('rma'))}catch(e){}mode=d?'local':'demo';docs=d||demo();render()}
 (async()=>{
   const use=n=>window.claude?.use?window.claude.use(n):Promise.resolve(null);
   dlP=use('downloads').then(x=>dl=x,()=>null);
-  db=await use('db');
+  db=await use('db')||await cloud();
   if(!db)return local();
   const slow=setTimeout(()=>{if(!ready)toast('Cannot reach your saved data yet. Still trying.')},10000);
   db.collection('book').onSnapshot(snap=>{
@@ -588,7 +623,7 @@ addEventListener('pagehide',tempSave);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')tempSave()});
 addEventListener('beforeunload',e=>{tempSave();if(changes>0&&mode!=='demo'){e.preventDefault();e.returnValue='You have changes not yet saved as a backup file. Save a backup before closing.'}});
 /* Next start: ask to save the backup file if changes are still not in one. */
-setTimeout(()=>{if(changes>0&&mode!=='demo'&&!dlg.open){dlg.innerHTML=`<h2>Save your backup</h2><p>${changes} change${changes>1?'s':''} since the last backup. A temporary copy was kept automatically on this device when you closed the app.</p><p class="mut">Press Save backup and choose a folder to keep the file safe.</p><p class="row between"><button data-a="close">Later</button><button class="pri" data-a="backup">Save backup</button></p>`;dlg.showModal()}},4000);
+setTimeout(()=>{if(changes>0&&mode!=='demo'&&mode!=='load'&&!dlg.open){dlg.innerHTML=`<h2>Save your backup</h2><p>${changes} change${changes>1?'s':''} since the last backup. A temporary copy was kept automatically on this device when you closed the app.</p><p class="mut">Press Save backup and choose a folder to keep the file safe.</p><p class="row between"><button data-a="close">Later</button><button class="pri" data-a="backup">Save backup</button></p>`;dlg.showModal()}},4000);
 </script>
 
 <script>if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
