@@ -1,5 +1,5 @@
 /* Residence Accounts – offline service worker */
-const CACHE = 'plaza-accounts-v1.3';
+const CACHE = 'plaza-accounts-v1.4';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon-32.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -16,7 +16,7 @@ self.addEventListener('activate', e => {
 
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  if (req.method !== 'GET' || (new URL(req.url).origin !== location.origin && !req.url.startsWith('https://www.gstatic.com/firebasejs/'))) return;
   // Pages: network first (so updates arrive), fall back to cache offline
   if (req.mode === 'navigate') {
     e.respondWith(
