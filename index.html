@@ -1,0 +1,773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8ED1F5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Nova">
+<link rel="manifest" href="manifest.json">
+<title>Nova Workspace</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="color-scheme" content="only light">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="nova-icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: app shell = sticky top navbar + fixed-width left sidebar + scrolling main area + floating Smart Action button */
+:root{
+  --harbor:#1F5FBF;      /* Harbor Blue - primary */
+  --harbor-ink:#ffffff;
+  --lagoon:#0E8F7E;      /* Lagoon Teal - secondary */
+  --saffron:#E9A23B;     /* Saffron - accent / Smart Action */
+  --fern:#2E9E5B;        /* Fern Green - success */
+  --amber:#C9810F;       /* Amber - warning */
+  --coral:#D9483B;       /* Coral Red - danger */
+  --ink:#16202E;         /* Ink - text */
+  --slate:#5A6678;       /* Slate - muted text */
+  --mist:#E3E8F0;        /* Mist - borders */
+  --paper:#EEF8FE;       /* Sky Mist - page background */
+  --surface:#FFFFFF;     /* Cloud White - cards */
+  --nav:#8ED1F5;         /* Sky Blue - navigation bar */
+  --nav-fg:#0B2E4A;
+  --nav-muted:#2C5878;
+  --nav-active:#1F5FBF;
+  --nav-chip:rgba(255,255,255,.5);
+  --nav-line:rgba(11,46,74,.14);
+  --side:#C8EFC9;        /* Mint Green - sidebar */
+  --side-fg:#123D22;
+  --side-muted:#3D6B4A;
+  --side-active:#2E9E5B;
+  --side-chip:rgba(255,255,255,.55);
+  --crumb-bg:#FFE3C7;    /* Peach - breadcrumb bar */
+  --crumb-fg:#6B3A0C;
+  --status-bg:#E2D7FA;   /* Lavender - status bar */
+  --status-fg:#3B2A6B;
+  --btn-r:10px;          /* current button shape */
+  color-scheme:only light;
+  --soft-harbor:#E6EEFA;
+  --soft-fern:#E3F4EA;
+  --soft-coral:#FBE7E5;
+  --soft-amber:#FBF0DC;
+  --shadow:0 1px 2px rgba(18,35,63,.06),0 4px 14px rgba(18,35,63,.06);
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --nav-h:60px; --side-w:240px;
+}
+:root[data-nova="dark"]{
+  --harbor:#5B93E8;--harbor-ink:#0B1424;--lagoon:#3CC2AE;--saffron:#F2B356;--fern:#53C482;--amber:#E7A73F;--coral:#F0766A;
+  --ink:#E6ECF5;--slate:#9AA7BB;--mist:#3A4D68;--paper:#1B2A40;--surface:#24364F;--nav:#1B5A80;--nav-fg:#E3F4FF;--nav-muted:#A9D2EC;--nav-active:#3C7FD0;--nav-chip:rgba(255,255,255,.1);--nav-line:rgba(255,255,255,.14);--side:#1D4A2D;--side-fg:#DDF5E2;--side-muted:#9CCBA8;--side-active:#2E8A52;--side-chip:rgba(255,255,255,.08);--crumb-bg:#4A321C;--crumb-fg:#FFD9B3;--status-bg:#30275A;--status-fg:#E2D7FA;
+  --soft-harbor:#1A2C49;--soft-fern:#16301F;--soft-coral:#3A1C1A;--soft-amber:#3A2C14;--shadow:0 1px 2px rgba(0,0,0,.3);color-scheme:dark}
+
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+img{max-width:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--nav)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.75rem}h2{font-size:1.2rem}h3{font-size:1rem}
+p{margin:0}
+code,.mono{font-family:var(--f-mono);font-size:.85em}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--saffron);outline-offset:2px}
+
+/* ---------- Navbar ---------- */
+.navbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;height:var(--nav-h);background:var(--nav);color:var(--nav-fg);
+  display:flex;align-items:center;gap:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  border-bottom:1px solid var(--nav-line);box-shadow:0 2px 10px rgba(30,90,140,.12)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;font-size:1.1rem;letter-spacing:.01em;white-space:nowrap}
+.brand-icon{width:34px;height:34px;filter:drop-shadow(0 2px 3px rgba(11,46,74,.25))}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--saffron);display:grid;place-items:center;color:#12233F}
+.nav-links{display:flex;gap:4px;margin-left:24px}
+.nav-links a{color:var(--nav-muted);text-decoration:none;padding:6px 12px;border-radius:6px;font-weight:500;font-size:.9rem}
+.nav-links a:hover{color:var(--nav-fg);background:var(--nav-chip)}
+.nav-links a.active{color:#fff;background:var(--nav-active)}
+.nav-spacer{flex:1}
+.search input::placeholder{color:var(--nav-muted)}
+.search{display:flex;align-items:center;gap:6px;background:var(--nav-chip);border:1px solid var(--nav-line);border-radius:8px;padding:0 10px;height:36px;color:var(--nav-muted)}
+.search input{background:none;border:0;color:var(--nav-fg);width:170px;outline:none;font:inherit;font-size:.88rem}
+.icon-btn{background:var(--nav-chip);border:1px solid var(--nav-line);color:var(--nav-fg);width:36px;height:36px;border-radius:8px;display:grid;place-items:center;position:relative}
+.icon-btn:hover{filter:brightness(1.08)}
+.badge-dot{position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--coral)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--lagoon);color:#fff;display:grid;place-items:center;font-weight:600;font-size:.85rem}
+.hamburger{display:none}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:calc(100vh - var(--nav-h))}
+.sidebar{background:var(--side);color:var(--side-fg);border-right:1px solid rgba(18,61,34,.1);padding:18px 12px;position:sticky;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));height:calc(100vh - var(--nav-h) - 34px);overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.side-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--side-muted);font-weight:600;padding:0 10px 6px}
+.side-nav{display:flex;flex-direction:column;gap:2px}
+.side-nav a{display:flex;align-items:center;gap:10px;color:var(--side-fg);opacity:.85;font-weight:500;text-decoration:none;padding:9px 10px;border-radius:7px;font-size:.92rem}
+.side-nav a:hover{opacity:1;background:var(--side-chip)}
+.side-nav a.active{opacity:1;background:var(--side-active);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 0 rgba(0,0,0,.15)}
+.side-nav svg{width:18px;height:18px;flex:none}
+.side-nav .count{margin-left:auto;font-size:.72rem;background:var(--side-chip);padding:1px 7px;border-radius:10px}
+.side-foot{margin-top:auto;background:var(--side-chip);border-radius:10px;padding:12px;font-size:.82rem;color:var(--side-muted)}
+.side-foot strong{color:var(--side-fg);display:block;font-size:.9rem;margin-bottom:2px}
+.meter{height:6px;background:rgba(0,0,0,.1);border-radius:4px;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--fern);width:0;transition:width .4s}
+
+main{padding-block:28px 130px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0}
+.main-inner{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.crumbs{font-size:.82rem;font-weight:500;background:var(--crumb-bg);color:var(--crumb-fg);display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid rgba(107,58,12,.12)}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.page-head p{color:var(--slate);margin-top:4px;max-width:62ch}
+
+.card{background:var(--surface);border:1px solid var(--mist);border-radius:12px;padding:20px;box-shadow:var(--shadow);min-width:0}
+.card h2{margin-bottom:12px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.stat .label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--slate)}
+.stat .value{font-family:var(--f-display);font-size:1.9rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat .sub{font-size:.82rem;color:var(--slate)}
+
+/* ---------- Buttons: embossed 3D body + engraved inner text ---------- */
+.btn{--c:var(--harbor);--t:#fff;--ts:0 -1px 0 rgba(0,0,0,.38),0 1px 0 rgba(255,255,255,.18);
+  position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;
+  border:1px solid color-mix(in srgb,var(--c) 68%,#000);border-radius:var(--btn-r);padding:10px 18px;
+  font-weight:700;font-size:.9rem;letter-spacing:.03em;color:var(--t);text-shadow:var(--ts);white-space:nowrap;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 60%,#fff) 0%,var(--c) 52%,color-mix(in srgb,var(--c) 82%,#000) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.14),0 4px 0 color-mix(in srgb,var(--c) 58%,#000),0 7px 12px rgba(0,0,0,.18);
+  transition:transform .09s ease,box-shadow .09s ease,filter .15s,border-radius .25s}
+.btn:hover{filter:brightness(1.06) saturate(1.06);transform:translateY(-1px)}
+.btn:active{transform:translateY(4px);
+  box-shadow:inset 0 3px 7px rgba(0,0,0,.32),inset 0 -1px 0 rgba(255,255,255,.25),0 0 0 transparent,0 1px 2px rgba(0,0,0,.15)}
+.btn svg{width:16px;height:16px;filter:drop-shadow(0 -1px 0 rgba(0,0,0,.25))}
+.btn-primary{--c:var(--harbor)}
+.btn-secondary{--c:var(--lagoon)}
+.btn-accent{--c:var(--saffron);--t:#3A2400;--ts:0 1px 0 rgba(255,255,255,.55)}
+.btn-success{--c:var(--fern)}
+.btn-danger{--c:var(--coral)}
+.btn-outline{--c:var(--surface);--t:var(--harbor);--ts:0 1px 0 color-mix(in srgb,var(--surface) 75%,transparent);border-color:var(--harbor)}
+.btn-ghost{--c:var(--mist);--t:var(--ink);--ts:0 1px 0 color-mix(in srgb,var(--surface) 70%,transparent)}
+.btn-inset{--t:var(--slate);background:var(--paper);border-color:var(--mist);
+  text-shadow:0 1px 0 color-mix(in srgb,var(--surface) 85%,transparent),0 -1px 0 rgba(0,0,0,.22);
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.18),inset 0 -1px 0 rgba(255,255,255,.6)}
+.btn-inset:hover{transform:none}
+.btn-inset:active{transform:translateY(1px);box-shadow:inset 0 5px 10px rgba(0,0,0,.3)}
+.btn[disabled]{opacity:.5;cursor:not-allowed;filter:grayscale(.5);transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 0 rgba(0,0,0,.12)}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn.circle{width:58px;height:58px;padding:0}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.55);transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+.shape-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.shape-item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 8px 12px;border:1px solid var(--mist);border-radius:12px;background:var(--paper);text-align:center}
+.shape-item.on{border-color:var(--harbor);box-shadow:0 0 0 3px var(--soft-harbor)}
+.shape-item b{font-size:.9rem;margin-top:6px}
+.shape-item small{font-family:var(--f-mono);font-size:.7rem;color:var(--slate)}
+.hint{color:var(--slate);font-size:.88rem;margin:-4px 0 14px}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--slate);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--mist)}
+td{padding:10px;border-bottom:1px solid var(--mist);vertical-align:top}
+tr:last-child td{border-bottom:0}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.pass{background:var(--soft-fern);color:var(--fern)}
+.pill.fail{background:var(--soft-coral);color:var(--coral)}
+.pill.idle{background:var(--soft-harbor);color:var(--harbor)}
+.pill.run{background:var(--soft-amber);color:var(--amber)}
+
+/* ---------- Layout diagram ---------- */
+.diagram .z-status{grid-column:1/-1;background:var(--status-bg);border-color:var(--status-fg);color:var(--status-fg)}
+.diagram{display:grid;grid-template-columns:120px 1fr;grid-template-rows:44px 190px 34px;gap:6px;font-size:.78rem;font-weight:600;min-width:420px}
+.diagram > div{border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center;border:1.5px dashed}
+.diagram .z-nav{grid-column:1/-1;background:var(--nav);border-color:var(--nav-fg);color:var(--nav-fg)}
+.diagram .z-side{background:var(--side);border-color:var(--side-fg);color:var(--side-fg)}
+.diagram .z-main{background:var(--soft-fern);border-color:var(--fern);color:var(--fern);position:relative}
+.diagram span{font-weight:400;font-family:var(--f-mono);font-size:.7rem;opacity:.85}
+.z-fab{position:absolute;right:10px;bottom:10px;background:var(--saffron);color:#12233F;border-radius:20px;padding:4px 10px;font-size:.7rem}
+
+/* ---------- Colors ---------- */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.swatch{border:1px solid var(--mist);border-radius:12px;overflow:hidden;background:var(--surface);text-align:left;padding:0;color:var(--ink)}
+.swatch .chip{height:78px}
+.swatch .meta{padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.swatch .name{font-weight:600}
+.swatch .hex{font-family:var(--f-mono);font-size:.78rem;color:var(--slate)}
+.swatch .role{font-size:.75rem;color:var(--slate)}
+
+/* ---------- Log / Tests ---------- */
+.log{font-family:var(--f-mono);font-size:.8rem;background:var(--paper);border:1px solid var(--mist);border-radius:8px;padding:10px 12px;max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:3px}
+.log .t{color:var(--slate)}
+.test-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--mist);flex-wrap:wrap}
+.test-row:last-child{border-bottom:0}
+.test-row .tn{flex:1;min-width:160px}
+.test-row .tn small{display:block;color:var(--slate);font-size:.8rem}
+.test-row .ms{font-family:var(--f-mono);font-size:.78rem;color:var(--slate);width:60px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- Forms ---------- */
+.form{display:grid;gap:14px;max-width:520px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:.82rem;font-weight:600}
+.field input,.field select{font:inherit;padding:9px 11px;border:1px solid var(--mist);border-radius:8px;background:var(--surface);color:var(--ink)}
+.switch{display:flex;align-items:center;gap:10px}
+
+/* ---------- FAB (the one Smart Action button) ---------- */
+.fab{--c:var(--saffron);position:fixed;right:calc(22px + env(safe-area-inset-right,0px));bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:40;overflow:hidden;
+  color:#3A2400;text-shadow:0 1px 0 rgba(255,255,255,.55);border:1px solid color-mix(in srgb,var(--c) 65%,#000);border-radius:999px;padding:14px 22px;
+  font-family:var(--f-display);font-weight:700;font-size:1rem;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 82%,#000));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 0 color-mix(in srgb,var(--c) 55%,#000),0 10px 22px rgba(233,162,59,.4);transition:transform .09s,box-shadow .09s}
+.fab:hover{transform:translateY(-1px)}
+.fab:active{transform:translateY(5px);box-shadow:inset 0 3px 8px rgba(0,0,0,.3),0 0 0 transparent}
+
+/* ---------- Status bar (bottom) ---------- */
+.statusbar{position:fixed;left:0;right:0;bottom:0;z-index:42;height:calc(34px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:var(--status-bg);color:var(--status-fg);display:flex;align-items:center;gap:18px;font-size:.78rem;font-weight:500;white-space:nowrap;overflow:hidden;border-top:1px solid rgba(59,42,107,.15)}
+.statusbar .sb-right{margin-left:auto;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sb-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--fern);margin-right:6px}
+.fab svg{width:20px;height:20px}
+
+/* ---------- Toast & Modal ---------- */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:70;display:flex;flex-direction:column;gap:8px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
+.toast{background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:8px;font-size:.88rem;box-shadow:var(--shadow);border-left:4px solid var(--harbor);animation:pop .2s ease-out}
+.toast.ok{border-left-color:var(--fern)}.toast.warn{border-left-color:var(--amber)}.toast.err{border-left-color:var(--coral)}
+@keyframes pop{from{transform:translateY(8px);opacity:.4}}
+.overlay{position:fixed;inset:0;background:rgba(10,17,28,.55);z-index:80;display:grid;place-items:center;padding:16px}
+.modal{background:var(--surface);color:var(--ink);border-radius:14px;padding:22px;width:min(440px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal p{color:var(--slate)}
+
+.page{display:flex;flex-direction:column;gap:22px}
+
+.about-hero{display:flex;gap:20px;align-items:flex-start}
+.about-hero img{border-radius:18px;flex:none;filter:drop-shadow(0 3px 6px rgba(11,46,74,.25))}
+@media (max-width:560px){.about-hero{flex-direction:column}}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:1fr}.nav-links{display:none}}
+@media (max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .statusbar .sb-hide{display:none}
+  .sidebar{position:fixed;left:0;top:calc(var(--nav-h) + env(safe-area-inset-top,0px));bottom:calc(34px + env(safe-area-inset-bottom,0px));height:auto;width:min(270px,85vw);z-index:45;transform:translateX(-100%);transition:transform .25s;padding-left:max(12px,env(safe-area-inset-left,0px))}
+  .sidebar.open{transform:none;box-shadow:8px 0 30px rgba(0,0,0,.35)}
+  .hamburger{display:grid}
+  .search{display:none}
+  .g2{grid-template-columns:1fr}
+  .fab span{display:none}.fab{padding:16px}
+}
+@media (max-width:440px){.g4{grid-template-columns:1fr 1fr}.stat .value{font-size:1.5rem}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+
+<!-- ================= NAVBAR (top, sticky) ================= -->
+<header class="navbar" id="navbar">
+  <button class="icon-btn hamburger" id="btnMenu" aria-label="Open menu">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="brand"><img class="brand-icon" src="icon-192.png" width="34" height="34" alt="">Nova Workspace</div>
+  <nav class="nav-links" id="topLinks">
+    <a href="#dashboard" data-page="dashboard">Dashboard</a>
+    <a href="#tests" data-page="tests">Test Center</a>
+    <a href="#colors" data-page="colors">Colors</a>
+  </nav>
+  <div class="nav-spacer"></div>
+  <label class="search" for="searchBox">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchBox" placeholder="Jump to page… (Enter)">
+  </label>
+  <button class="icon-btn" id="btnTheme" aria-label="Switch theme" title="Switch light / dark">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+  </button>
+  <button class="icon-btn" id="btnBell" aria-label="Notifications" title="Notifications">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></svg>
+    <i class="badge-dot" id="bellDot"></i>
+  </button>
+  <div class="avatar" id="avatar" title="Account">AK</div>
+</header>
+
+<div class="shell">
+  <!-- ================= SIDEBAR (left) ================= -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="side-label">Workspace</div>
+      <nav class="side-nav">
+        <a href="#dashboard" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>Dashboard</a>
+        <a href="#layout" data-page="layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 9v12"/></svg>Page Layout</a>
+        <a href="#colors" data-page="colors"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.5" fill="currentColor"/><circle cx="12" cy="7" r="1.5" fill="currentColor"/><circle cx="16" cy="10" r="1.5" fill="currentColor"/></svg>Color Palette</a>
+        <a href="#buttons" data-page="buttons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="8" rx="4"/><path d="M8 12h8"/></svg>Buttons &amp; Actions</a>
+      </nav>
+    </div>
+    <div>
+      <div class="side-label">Quality</div>
+      <nav class="side-nav">
+        <a href="#tests" data-page="tests"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Test Center<span class="count" id="sideCount">0/7</span></a>
+        <a href="#account" data-page="account"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Account</a>
+        <a href="#about" data-page="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>About</a>
+      </nav>
+    </div>
+    <div class="side-foot">
+      <strong>Page health</strong>
+      <span id="healthText">No tests run yet</span>
+      <div class="meter"><i id="healthBar"></i></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main id="main">
+    <div class="main-inner">
+      <div class="crumbs"><span>Nova Workspace</span><span>/</span><span id="crumb">Dashboard</span></div>
+
+      <!-- DASHBOARD -->
+      <section class="page" id="page-dashboard" data-title="Dashboard">
+        <div class="page-head">
+          <div><h1>Dashboard</h1><p>Overview of your app. Use the sidebar to visit each page, or press the yellow Smart Action button to test every page at once.</p></div>
+          <div class="btn-row">
+            <a class="btn btn-ghost" href="#layout">View layout</a>
+            <button class="btn btn-primary" data-action="new-task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>New task</button>
+          </div>
+        </div>
+        <div class="grid g4">
+          <div class="card stat"><div class="label">Pages</div><div class="value" id="statPages">7</div><div class="sub">in this app</div></div>
+          <div class="card stat"><div class="label">Tests passed</div><div class="value" id="statPassed">0</div><div class="sub" id="statPassedSub">of 7 page checks</div></div>
+          <div class="card stat"><div class="label">Tasks</div><div class="value" id="statTasks">3</div><div class="sub">open today</div></div>
+          <div class="card stat"><div class="label">Last test run</div><div class="value" id="statLast" style="font-size:1.3rem">Never</div><div class="sub">local time</div></div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h2>Open tasks</h2>
+            <div id="taskList" style="display:flex;flex-direction:column;gap:8px"></div>
+          </div>
+          <div class="card">
+            <h2>Activity log</h2>
+            <div class="log" id="activityLog"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAYOUT -->
+      <section class="page" id="page-layout" data-title="Page Layout" hidden>
+        <div class="page-head"><div><h1>Page Layout</h1><p>Where every part of the app sits, how big it is, and what it does.</p></div></div>
+        <div class="card">
+          <h2>Layout map</h2>
+          <div class="table-wrap">
+            <div class="diagram">
+              <div class="z-nav">Navigation bar · Sky Blue <span>top · full width · 60px tall · sticky</span></div>
+              <div class="z-side">Sidebar · Mint Green <span>left · 240px wide</span></div>
+              <div class="z-main">Main content · Sky Mist <span>breadcrumb bar (Peach) on top · max 1080px · scrolls</span><div class="z-fab">Smart Action</div></div>
+              <div class="z-status">Status bar · Lavender <span>bottom · full width · 34px · fixed</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Region details</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Region</th><th>Location</th><th>Size</th><th>Contains</th><th>Phone behavior</th></tr></thead>
+            <tbody>
+              <tr><td><b>Navigation bar</b></td><td>Top of screen, sticks while scrolling</td><td class="mono">100% × 60px</td><td>Logo, top links, search, theme, notifications, avatar</td><td>Links hide; menu button appears</td></tr>
+              <tr><td><b>Sidebar</b></td><td>Left edge, below the navbar</td><td class="mono">240px × full height</td><td>Page links in two groups, test counter, page health meter</td><td>Slides in from the left via menu button</td></tr>
+              <tr><td><b>Breadcrumb bar</b></td><td>Top of main area, Peach color</td><td class="mono">100% × 36px</td><td>Current page path</td><td>Wraps to two lines if needed</td></tr>
+              <tr><td><b>Page header</b></td><td>Under breadcrumb</td><td class="mono">auto</td><td>Title, description, page buttons on the right</td><td>Buttons wrap below title</td></tr>
+              <tr><td><b>Main content</b></td><td>Right of sidebar</td><td class="mono">fluid, max 1080px</td><td>Cards, grids, tables</td><td>Grids stack to one column</td></tr>
+              <tr><td><b>Smart Action button</b></td><td>Floating, bottom-right corner</td><td class="mono">auto × 48px</td><td>The one-click action: tests every page</td><td>Shrinks to an icon</td></tr>
+              <tr><td><b>Toasts</b></td><td>Bottom-center, above the action button</td><td class="mono">auto</td><td>Short confirmations after each action</td><td>Same</td></tr>
+              <tr><td><b>Status bar</b></td><td>Bottom edge, fixed, Lavender color</td><td class="mono">100% × 34px</td><td>Ready state, current page, tests passed, button shape, clock</td><td>Shows status, page and clock only</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h2>Bar colors</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Bar</th><th>Color name</th><th>Background</th><th>Text color</th></tr></thead>
+            <tbody>
+              <tr><td><b>Navigation bar</b></td><td><span class="pill" style="background:#8ED1F5;color:#0B2E4A">Sky Blue</span></td><td class="mono">#8ED1F5</td><td class="mono">#0B2E4A Deep Harbor</td></tr>
+              <tr><td><b>Sidebar</b></td><td><span class="pill" style="background:#C8EFC9;color:#123D22">Mint Green</span></td><td class="mono">#C8EFC9</td><td class="mono">#123D22 Forest</td></tr>
+              <tr><td><b>Breadcrumb bar</b></td><td><span class="pill" style="background:#FFE3C7;color:#6B3A0C">Peach</span></td><td class="mono">#FFE3C7</td><td class="mono">#6B3A0C Cinnamon</td></tr>
+              <tr><td><b>Status bar</b></td><td><span class="pill" style="background:#E2D7FA;color:#3B2A6B">Lavender</span></td><td class="mono">#E2D7FA</td><td class="mono">#3B2A6B Plum</td></tr>
+              <tr><td><b>Page background</b></td><td><span class="pill" style="background:#EEF8FE;color:#1F5FBF">Sky Mist</span></td><td class="mono">#EEF8FE</td><td class="mono">#16202E Ink</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h2>Typography</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Role</th><th>Typeface</th><th>Sample</th></tr></thead>
+            <tbody>
+              <tr><td>Headings</td><td>Space Grotesk 600–700</td><td style="font-family:var(--f-display);font-weight:700;font-size:1.2rem">Nova Workspace</td></tr>
+              <tr><td>Body text</td><td>Inter 400–600</td><td>The quick brown fox jumps over the lazy dog.</td></tr>
+              <tr><td>Codes &amp; numbers</td><td>JetBrains Mono</td><td class="mono">#1F5FBF · 128 ms</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- COLORS -->
+      <section class="page" id="page-colors" data-title="Color Palette" hidden>
+        <div class="page-head"><div><h1>Color Palette</h1><p>Every color in the app with its name and job. Click any swatch to copy its hex code.</p></div></div>
+        <div class="card"><h2>Bar colors</h2><div class="swatches" id="swBars"></div></div>
+        <div class="card"><h2>Brand colors</h2><div class="swatches" id="swBrand"></div></div>
+        <div class="card"><h2>Status colors</h2><div class="swatches" id="swStatus"></div></div>
+        <div class="card"><h2>Neutrals</h2><div class="swatches" id="swNeutral"></div></div>
+      </section>
+
+      <!-- BUTTONS -->
+      <section class="page" id="page-buttons" data-title="Buttons & Actions" hidden>
+        <div class="page-head"><div><h1>Buttons &amp; Actions</h1><p>Every button style, its shape name, where it is used, and what happens when you click it. Try them all.</p></div></div>
+        <div class="card">
+          <h2>Try the buttons</h2>
+          <p class="hint">Every button is embossed with engraved inner text. It lifts when you hover, sinks in when pressed, and ripples where you click.</p>
+          <div class="btn-row">
+            <button class="btn btn-primary" data-action="save">Save</button>
+            <button class="btn btn-secondary" data-action="export">Export</button>
+            <button class="btn btn-accent" data-action="highlight">Highlight</button>
+            <button class="btn btn-success" data-action="approve">Approve</button>
+            <button class="btn btn-danger" data-action="delete">Delete</button>
+            <button class="btn btn-outline" data-action="copy">Copy link</button>
+            <button class="btn btn-ghost" data-action="counter">Clicked <b id="ctr">0</b></button>
+            <button class="btn btn-ghost" data-action="toggle" id="btnToggle">Toggle: Off</button>
+            <button class="btn btn-primary" disabled>Disabled</button>
+            <button class="btn btn-inset" data-action="engrave">Inner text</button>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Button shapes</h2>
+          <p class="hint">Each shape has a name. Click a shape to use it on every button in the app.</p>
+          <div class="shape-grid">
+            <div class="shape-item" data-shape="pill"><button class="btn btn-primary" style="--btn-r:999px" data-shape-pick="pill">Pill</button><b>Pill</b><small>fully round ends</small></div>
+            <div class="shape-item" data-shape="rounded"><button class="btn btn-secondary" style="--btn-r:10px" data-shape-pick="rounded">Rounded</button><b>Rounded</b><small>10px corners</small></div>
+            <div class="shape-item" data-shape="square"><button class="btn btn-success" style="--btn-r:2px" data-shape-pick="square">Square</button><b>Square</b><small>2px corners</small></div>
+            <div class="shape-item" data-shape="leaf"><button class="btn btn-accent" style="--btn-r:18px 3px" data-shape-pick="leaf">Leaf</button><b>Leaf</b><small>18px / 3px corners</small></div>
+            <div class="shape-item" data-shape="tab"><button class="btn btn-danger" style="--btn-r:14px 14px 3px 3px" data-shape-pick="tab">Tab</button><b>Tab</b><small>round top, flat base</small></div>
+            <div class="shape-item"><button class="btn btn-primary circle" style="--btn-r:50%" data-action="approve" aria-label="Approve">Go</button><b>Circle</b><small>icon buttons only</small></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Button reference</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Button</th><th>Color</th><th>Placed in</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td><button class="btn btn-sm btn-primary" tabindex="-1">Save</button></td><td>Harbor Blue</td><td>Page headers, forms</td><td>Main action; shows a spinner, then "Saved"</td></tr>
+              <tr><td><button class="btn btn-sm btn-secondary" tabindex="-1">Export</button></td><td>Lagoon Teal</td><td>Next to primary</td><td>Second action; prepares a report summary</td></tr>
+              <tr><td><button class="btn btn-sm btn-accent" tabindex="-1">Highlight</button></td><td>Saffron</td><td>Smart Action, call-outs</td><td>Draws attention; flashes the page card</td></tr>
+              <tr><td><button class="btn btn-sm btn-success" tabindex="-1">Approve</button></td><td>Fern Green</td><td>Review steps</td><td>Confirms something; green toast</td></tr>
+              <tr><td><button class="btn btn-sm btn-danger" tabindex="-1">Delete</button></td><td>Coral Red</td><td>Destructive actions</td><td>Opens a confirm box before acting</td></tr>
+              <tr><td><button class="btn btn-sm btn-outline" tabindex="-1">Copy link</button></td><td>Harbor outline</td><td>Toolbars</td><td>Copies this page's link to the clipboard</td></tr>
+              <tr><td><button class="btn btn-sm btn-ghost" tabindex="-1">Ghost</button></td><td>Mist border</td><td>Low-priority actions</td><td>Counter and toggle examples</td></tr>
+              <tr><td><button class="btn btn-sm btn-inset" tabindex="-1">Inner text</button></td><td>Sky Mist, debossed</td><td>Quiet options, filters</td><td>Pressed into the page with engraved text; shows a toast</td></tr>
+              <tr><td><button class="btn btn-sm btn-primary" disabled tabindex="-1">Disabled</button></td><td>Any, 45% opacity</td><td>Anywhere</td><td>Not clickable until a condition is met</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- TESTS -->
+      <section class="page" id="page-tests" data-title="Test Center" hidden>
+        <div class="page-head">
+          <div><h1>Test Center</h1><p>Each test opens a page and checks that its title, content and buttons loaded. Run one page or all of them.</p></div>
+          <div class="btn-row">
+            <button class="btn btn-ghost" data-action="reset-tests">Reset</button>
+            <button class="btn btn-primary" data-action="run-all">Run all tests</button>
+          </div>
+        </div>
+        <div class="card" id="testList"></div>
+        <div class="card"><h2>Test log</h2><div class="log" id="testLog"><div class="t">Waiting for a test run.</div></div></div>
+      </section>
+
+      <!-- ACCOUNT -->
+      <section class="page" id="page-account" data-title="Account" hidden>
+        <div class="page-head"><div><h1>Account</h1><p>Your profile and display preferences. Saved in this browser only.</p></div></div>
+        <div class="card">
+          <form class="form" id="accountForm" novalidate>
+            <div class="field"><label for="fName">Full name</label><input id="fName" value="Ali Khan" required></div>
+            <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" value="ali.khan@example.com" required></div>
+            <div class="field"><label for="fTheme">Theme</label>
+              <select id="fTheme"><option value="light">Light (bright)</option><option value="dark">Dark</option></select></div>
+            <label class="switch" for="fNotify"><input type="checkbox" id="fNotify" checked> Show notifications</label>
+            <div class="btn-row"><button class="btn btn-primary" type="submit">Save changes</button><button class="btn btn-ghost" type="reset">Reset form</button></div>
+            <p id="formMsg" style="font-size:.85rem"></p>
+          </form>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section class="page" id="page-about" data-title="About" hidden>
+        <div class="page-head"><div><h1>About</h1><p>What Nova Workspace is, what it contains, how to install it and how it handles your data.</p></div></div>
+        <div class="card about-hero">
+          <img src="icon-192.png" width="84" height="84" alt="Nova Workspace icon">
+          <div>
+            <h2>Nova Workspace</h2>
+            <p class="hint" style="margin:2px 0 10px"><span id="verLine">Version 1.3</span> · Released Dec 9, 2026 · Single-file web app · Works offline once installed</p>
+            <p>Nova Workspace is a compact app shell: a sticky navigation bar, a sidebar, a breadcrumb bar, a main content area and a status bar. It shows how a named color palette, embossed buttons and a built-in page test center fit together in one page, with no build step and no dependencies.</p>
+            <div class="btn-row" style="margin-top:14px">
+              <button class="btn btn-primary" id="btnInstall" hidden>Install app</button>
+              <span class="pill idle" id="installState">Checking install status…</span>
+            </div>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h2>What's inside</h2>
+            <table><tbody>
+              <tr><td><b>Dashboard</b></td><td>Stats, open tasks and an activity log</td></tr>
+              <tr><td><b>Page Layout</b></td><td>Map of every region, its size and phone behavior</td></tr>
+              <tr><td><b>Color Palette</b></td><td>15 named colors; click one to copy its hex</td></tr>
+              <tr><td><b>Buttons &amp; Actions</b></td><td>Embossed buttons in five pickable shapes</td></tr>
+              <tr><td><b>Test Center</b></td><td>Page checks, run one by one or with Smart Action</td></tr>
+              <tr><td><b>Account</b></td><td>Name, email and theme preferences</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Install as an app</h2>
+            <table><tbody>
+              <tr><td><b>Desktop Chrome</b></td><td>Click the install icon at the right end of the address bar, or use the Install button here</td></tr>
+              <tr><td><b>Android Chrome</b></td><td>Menu ⋮ → <i>Install app</i></td></tr>
+              <tr><td><b>iPhone Safari</b></td><td>Share → <i>Add to Home Screen</i></td></tr>
+              <tr><td><b>Requirement</b></td><td>The page must be opened over <span class="mono">https://</span> (GitHub Pages is)</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Your data and privacy</h2>
+            <table><tbody>
+              <tr><td><b>Stored locally</b></td><td>Theme, button shape and your name stay in this browser (<span class="mono">localStorage</span>)</td></tr>
+              <tr><td><b>No server</b></td><td>Nothing is sent anywhere; there are no accounts, trackers or analytics</td></tr>
+              <tr><td><b>External request</b></td><td>Fonts load from Google Fonts when online</td></tr>
+              <tr><td><b>Offline</b></td><td>A service worker caches the app so it opens without a connection</td></tr>
+            </tbody></table>
+          </div>
+          <div class="card">
+            <h2>Technical details</h2>
+            <table><tbody>
+              <tr><td><b>Version</b></td><td class="mono">1.3</td></tr>
+              <tr><td><b>Release date</b></td><td>December 9, 2026</td></tr>
+              <tr><td><b>Cache</b></td><td class="mono">nova-v4</td></tr>
+              <tr><td><b>Built with</b></td><td>HTML, CSS and vanilla JavaScript</td></tr>
+              <tr><td><b>Fonts</b></td><td>Space Grotesk, Inter, JetBrains Mono</td></tr>
+              <tr><td><b>Themes</b></td><td>Light and dark</td></tr>
+              <tr><td><b>Display mode</b></td><td id="abMode">Browser tab</td></tr>
+              <tr><td><b>Connection</b></td><td id="abNet">Online</td></tr>
+              <tr><td><b>Secure (https)</b></td><td id="chkHttps">…</td></tr>
+              <tr><td><b>Service worker</b></td><td id="chkSw">…</td></tr>
+              <tr><td><b>Manifest</b></td><td id="chkMan">…</td></tr>
+              <tr><td><b>Icons</b></td><td id="chkIcon">…</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+              <div class="card">
+          <h2>Version history</h2>
+          <table><tbody>
+            <tr><td style="width:90px"><span class="pill pass">1.3</span></td><td><b>Dec 9, 2026</b> · All icons moved to the top folder so install works even when the icons folder is not uploaded. Install check now tests the icons too.</td></tr>
+            <tr><td><span class="pill idle">1.2</span></td><td><b>Dec 9, 2026</b> · Install check on the About page (https, service worker, manifest), version history, release date and cache version.</td></tr>
+            <tr><td><span class="pill idle">1.1</span></td><td><b>Dec 9, 2026</b> · Installable app: service worker, offline use, updated manifest with maskable icons, Install app button. New About page.</td></tr>
+            <tr><td><span class="pill idle">1.0</span></td><td><b>Dec 9, 2026</b> · First release: app shell, color palette, embossed buttons, Test Center, Account page and light/dark themes.</td></tr>
+          </tbody></table>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- THE ONE SMART ACTION BUTTON -->
+<button class="fab" id="fab" title="Test every page in one click">
+  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Smart Action</span>
+</button>
+
+<!-- STATUS BAR (bottom) -->
+<footer class="statusbar" id="statusbar">
+  <span><i class="sb-dot"></i>Ready</span>
+  <span id="sbPage">Page: Dashboard</span>
+  <span id="sbTests" class="sb-hide">Tests: 0/7</span>
+  <span id="sbShape" class="sb-hide">Buttons: Rounded</span>
+  <span class="sb-right" id="sbClock"></span>
+</footer>
+
+<div class="toasts" id="toasts"></div>
+<div class="overlay" id="overlay" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <h2 id="mTitle"></h2><p id="mBody"></p><div class="btn-row" id="mBtns" style="justify-content:flex-end"></div>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const PAGES=["dashboard","layout","colors","buttons","tests","account","about"];
+const now=()=>new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- toast / modal / log ---------- */
+function toast(msg,kind=""){const t=document.createElement("div");t.className="toast "+kind;t.textContent=msg;$("#toasts").append(t);setTimeout(()=>t.remove(),2600)}
+function modal(title,body,buttons){$("#mTitle").textContent=title;$("#mBody").textContent=body;const box=$("#mBtns");box.innerHTML="";
+  buttons.forEach(b=>{const el=document.createElement("button");el.className="btn "+b.cls;el.textContent=b.label;el.onclick=()=>{$("#overlay").hidden=true;b.fn&&b.fn()};box.append(el)});
+  $("#overlay").hidden=false;box.lastChild.focus()}
+$("#overlay").addEventListener("click",e=>{if(e.target.id==="overlay")$("#overlay").hidden=true});
+function log(msg){const el=document.createElement("div");el.innerHTML=`<span class="t">${now()}</span> ${msg}`;$("#activityLog").prepend(el)}
+
+/* ---------- routing ---------- */
+function show(page){
+  if(!PAGES.includes(page))page="dashboard";
+  PAGES.forEach(p=>$("#page-"+p).hidden=p!==page);
+  $$("[data-page]").forEach(a=>a.classList.toggle("active",a.dataset.page===page));
+  $("#crumb").textContent=$("#page-"+page).dataset.title;
+  $("#sbPage").textContent="Page: "+$("#page-"+page).dataset.title;
+  $("#sidebar").classList.remove("open");
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",()=>{show(location.hash.slice(1));log("Opened "+$("#crumb").textContent)});
+$("#btnMenu").onclick=()=>$("#sidebar").classList.toggle("open");
+$("#searchBox").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const q=e.target.value.trim().toLowerCase();
+  const hit=PAGES.find(p=>p.includes(q)||$("#page-"+p).dataset.title.toLowerCase().includes(q));
+  if(q&&hit){location.hash=hit;e.target.value="";toast("Opened "+$("#page-"+hit).dataset.title)}else toast("No page matches “"+e.target.value+"”","warn")});
+
+/* ---------- theme ---------- */
+function applyTheme(v){v=v==="dark"?"dark":"light";if(v==="dark")document.documentElement.dataset.nova="dark";else delete document.documentElement.dataset.nova;$("#fTheme").value=v;store.set("nova-theme-v2",v)}
+$("#btnTheme").onclick=()=>{const cur=document.documentElement.dataset.nova==="dark"?"dark":"light";const next=cur==="dark"?"light":"dark";applyTheme(next);toast("Switched to "+next+" theme");log("Theme: "+next)};
+$("#btnBell").onclick=()=>{$("#bellDot").hidden=true;modal("Notifications","2 new: “Color palette updated” and “Test Center is ready”.",[{label:"Close",cls:"btn-primary"}])};
+$("#avatar").onclick=()=>location.hash="account";
+
+/* ---------- tasks ---------- */
+let tasks=[{t:"Review page layout",d:false},{t:"Check button colors",d:false},{t:"Run the full test suite",d:false}];
+function renderTasks(){const box=$("#taskList");box.innerHTML="";
+  tasks.forEach((k,i)=>{const id="task"+i;const row=document.createElement("label");row.htmlFor=id;row.style.cssText="display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--mist);border-radius:8px";
+    row.innerHTML=`<input type="checkbox" id="${id}" ${k.d?"checked":""}><span style="${k.d?"text-decoration:line-through;color:var(--slate)":""}">${k.t}</span>`;
+    row.querySelector("input").onchange=e=>{k.d=e.target.checked;renderTasks();log((k.d?"Completed: ":"Reopened: ")+k.t)};box.append(row)});
+  $("#statTasks").textContent=tasks.filter(k=>!k.d).length}
+
+/* ---------- colors ---------- */
+const COLORS={swBars:[["Sky Blue","#8ED1F5","Navigation bar"],["Mint Green","#C8EFC9","Sidebar"],["Peach","#FFE3C7","Breadcrumb bar"],["Lavender","#E2D7FA","Status bar"]],
+  swBrand:[["Harbor Blue","#1F5FBF","Primary buttons, active links"],["Lagoon Teal","#0E8F7E","Secondary buttons, avatar"],["Saffron","#E9A23B","Smart Action, logo, focus ring"]],
+  swStatus:[["Fern Green","#2E9E5B","Success, passed tests"],["Amber","#C9810F","Warnings, running tests"],["Coral Red","#D9483B","Errors, delete, failed tests"]],
+  swNeutral:[["Ink","#16202E","Main text"],["Slate","#5A6678","Secondary text, labels"],["Mist","#E3E8F0","Borders and dividers"],["Sky Mist","#EEF8FE","Page background"],["Cloud White","#FFFFFF","Cards and panels"]]};
+Object.entries(COLORS).forEach(([box,list])=>list.forEach(([n,h,r])=>{const b=document.createElement("button");b.className="swatch";
+  b.innerHTML=`<div class="chip" style="background:${h}"></div><div class="meta"><span class="name">${n}</span><span class="hex">${h}</span><span class="role">${r}</span></div>`;
+  b.onclick=()=>copyText(h,`Copied ${n} ${h}`);$("#"+box).append(b)}));
+
+function copyText(txt,msg){const done=()=>toast(msg,"ok");
+  try{navigator.clipboard.writeText(txt).then(done,()=>toast(txt+" (select and copy manually)","warn"))}catch(e){toast(txt+" (select and copy manually)","warn")}}
+
+/* ---------- buttons ---------- */
+let count=0,toggled=false;
+const ACTIONS={
+  "save":b=>busy(b,"Saving…",()=>{toast("Saved","ok");log("Saved changes")}),
+  "export":b=>busy(b,"Exporting…",()=>{const p=Object.values(results).filter(r=>r==="pass").length;modal("Report ready",`App summary: ${PAGES.length} pages, ${p} passed tests, ${tasks.filter(k=>!k.d).length} open tasks.`,[{label:"Done",cls:"btn-primary"}]);log("Exported report")}),
+  "highlight":b=>{const c=b.closest(".card");c.style.transition="box-shadow .3s";c.style.boxShadow="0 0 0 3px var(--saffron)";setTimeout(()=>c.style.boxShadow="",900);toast("Highlighted")},
+  "approve":()=>{toast("Approved","ok");log("Approved item")},
+  "engrave":()=>{toast("Inner text button pressed");log("Pressed the debossed button")},
+  "delete":()=>modal("Delete this item?","This removes the sample item. You can't undo it.",[{label:"Cancel",cls:"btn-ghost"},{label:"Delete",cls:"btn-danger",fn:()=>{toast("Item deleted","err");log("Deleted sample item")}}]),
+  "copy":()=>copyText(location.href,"Link copied"),
+  "counter":()=>{$("#ctr").textContent=++count},
+  "toggle":b=>{toggled=!toggled;b.textContent="Toggle: "+(toggled?"On":"Off");b.className="btn "+(toggled?"btn-success":"btn-ghost")},
+  "new-task":()=>{const n=tasks.length+1;tasks.unshift({t:"New task #"+n,d:false});renderTasks();toast("Task added","ok");log("Added New task #"+n)},
+  "run-all":()=>runAll(),
+  "reset-tests":()=>{PAGES.forEach(p=>results[p]="idle");lastMs={};renderTests();$("#testLog").innerHTML='<div class="t">Results cleared.</div>';updateHealth();toast("Tests reset")}
+};
+function busy(b,label,fn){const html=b.innerHTML;b.disabled=true;b.innerHTML=`<span class="spinner"></span>${label}`;setTimeout(()=>{b.disabled=false;b.innerHTML=html;fn()},900)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(b&&ACTIONS[b.dataset.action])ACTIONS[b.dataset.action](b)});
+
+/* ripple: a wave spreads from where you press any button */
+document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.fab");if(!b||b.disabled)return;
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height),sp=document.createElement("span");sp.className="ripple";
+  sp.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.append(sp);setTimeout(()=>sp.remove(),600)});
+
+/* button shapes */
+const SHAPES={pill:["Pill","999px"],rounded:["Rounded","10px"],square:["Square","2px"],leaf:["Leaf","18px 3px"],tab:["Tab","14px 14px 3px 3px"]};
+function setShape(k,quiet){if(!SHAPES[k])k="rounded";const s=SHAPES[k];document.documentElement.style.setProperty("--btn-r",s[1]);
+  $$(".shape-item").forEach(i=>i.classList.toggle("on",i.dataset.shape===k));$("#sbShape").textContent="Buttons: "+s[0];store.set("nova-shape",k);
+  if(!quiet){toast("Button shape: "+s[0],"ok");log("Button shape set to "+s[0])}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-shape-pick]");if(b)setShape(b.dataset.shapePick)});
+
+/* ---------- tests ---------- */
+const results={},lastMs={};PAGES.forEach(p=>results[p]="idle");
+const DESC={dashboard:"Stats, tasks and activity log",layout:"Layout map, regions and bar colors",colors:"All 15 named swatches",buttons:"Embossed buttons and 6 named shapes",tests:"This test page",account:"Profile form fields",about:"About card, install and privacy info"};
+function renderTests(){const box=$("#testList");box.innerHTML="<h2>Pages</h2>";
+  PAGES.forEach(p=>{const r=results[p];const row=document.createElement("div");row.className="test-row";
+    const lbl={idle:"Not run",run:"Running",pass:"Passed",fail:"Failed"}[r];
+    row.innerHTML=`<div class="tn"><b>${$("#page-"+p).dataset.title}</b><small>${DESC[p]}</small></div><span class="ms">${lastMs[p]!=null?lastMs[p]+" ms":"—"}</span><span class="pill ${r}">${lbl}</span><button class="btn btn-sm btn-outline" data-test="${p}">Test page</button>`;
+    box.append(row)})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-test]");if(b)testPage(b.dataset.test,true)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function tlog(m,ok){const el=document.createElement("div");el.innerHTML=`<span class="t">${now()}</span> <span style="color:${ok===false?"var(--coral)":ok?"var(--fern)":"inherit"}">${m}</span>`;$("#testLog").prepend(el)}
+async function testPage(p,single){
+  results[p]="run";renderTests();const t0=performance.now();
+  const sec=$("#page-"+p);const checks=[];
+  checks.push(["has a heading",!!sec.querySelector("h1")]);
+  checks.push(["has content cards",sec.querySelectorAll(".card").length>0]);
+  if(p==="colors")checks.push(["15 swatches",sec.querySelectorAll(".swatch").length===15]);
+  if(p==="buttons")checks.push(["buttons have actions",sec.querySelectorAll("[data-action]").length>=9]);
+  if(p==="buttons")checks.push(["5 shape pickers",sec.querySelectorAll("[data-shape-pick]").length===5]);
+  if(p==="layout")checks.push(["bar colors listed",sec.textContent.includes("Lavender")]);
+  if(p==="account")checks.push(["form fields present",!!sec.querySelector("#fName")&&!!sec.querySelector("#fEmail")]);
+  if(p==="about")checks.push(["about card present",!!sec.querySelector(".about-hero")]);
+  if(p==="dashboard")checks.push(["stat tiles present",sec.querySelectorAll(".stat").length===4]);
+  checks.push(["sidebar link works",!!$(`.side-nav a[data-page="${p}"]`)]);
+  await wait(250+Math.random()*250);
+  const ok=checks.every(c=>c[1]);lastMs[p]=Math.round(performance.now()-t0);results[p]=ok?"pass":"fail";
+  tlog(`${sec.dataset.title}: ${checks.map(c=>(c[1]?"✓ ":"✗ ")+c[0]).join(", ")}`,ok);
+  renderTests();updateHealth();
+  if(single)toast(`${sec.dataset.title}: ${ok?"passed":"failed"}`,ok?"ok":"err");
+  return ok}
+async function runAll(){tlog("Running all page tests…");for(const p of PAGES)await testPage(p,false);
+  const passed=PAGES.filter(p=>results[p]==="pass").length;$("#statLast").textContent=now();
+  log(`Test run: ${passed}/${PAGES.length} pages passed`);return passed}
+function updateHealth(){const passed=PAGES.filter(p=>results[p]==="pass").length;const ran=PAGES.filter(p=>results[p]==="pass"||results[p]==="fail").length;
+  $("#sideCount").textContent=`${passed}/${PAGES.length}`;$("#sbTests").textContent=`Tests: ${passed}/${PAGES.length}`;$("#statPassed").textContent=passed;
+  $("#healthBar").style.width=(passed/PAGES.length*100)+"%";$("#healthText").textContent=ran?`${passed} of ${PAGES.length} pages healthy`:"No tests run yet"}
+
+/* ---------- THE SMART ACTION ---------- */
+$("#fab").onclick=async()=>{const f=$("#fab");if(f.disabled)return;f.disabled=true;const html=f.innerHTML;
+  f.innerHTML='<span class="spinner" style="width:18px;height:18px"></span><span>Testing…</span>';
+  location.hash="tests";await wait(150);const passed=await runAll();f.disabled=false;f.innerHTML=html;
+  modal(passed===PAGES.length?"All pages passed":"Some pages need attention",
+    `${passed} of ${PAGES.length} pages passed their checks. Details are in the test log.`,
+    [{label:"View dashboard",cls:"btn-ghost",fn:()=>location.hash="dashboard"},{label:"OK",cls:"btn-accent"}])};
+
+/* ---------- account form ---------- */
+$("#accountForm").addEventListener("submit",e=>{e.preventDefault();const n=$("#fName").value.trim(),m=$("#fEmail").value.trim();
+  if(!n||!/^\S+@\S+\.\S+$/.test(m)){$("#formMsg").style.color="var(--coral)";$("#formMsg").textContent="Enter your name and a valid email, like name@example.com.";return}
+  applyTheme($("#fTheme").value);$("#avatar").textContent=n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  store.set("nova-name",n);$("#formMsg").style.color="var(--fern)";$("#formMsg").textContent="Saved at "+now();toast("Profile saved","ok");log("Updated profile")});
+$("#fTheme").onchange=e=>applyTheme(e.target.value);
+
+/* ---------- start ---------- */
+applyTheme(store.get("nova-theme-v2")||"light");
+const savedName=store.get("nova-name");if(savedName){$("#fName").value=savedName;$("#avatar").textContent=savedName.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}
+renderTasks();renderTests();updateHealth();log("App opened");
+setShape(store.get("nova-shape")||"rounded",true);
+const tick=()=>$("#sbClock").textContent=now();tick();setInterval(tick,1000);
+show(location.hash.slice(1));
+
+/* ---------- About page: install button + status ---------- */
+let deferredInstall=null;
+const installed=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function aboutStatus(){const st=$("#installState");
+  if(installed()){st.className="pill pass";st.textContent="Running as an installed app";$("#abMode").textContent="Installed app (standalone)"}
+  else if(deferredInstall){st.className="pill idle";st.textContent="Ready to install"}
+  else{st.className="pill run";st.textContent="Install from your browser menu";}
+  $("#btnInstall").hidden=!deferredInstall||installed();
+  $("#abNet").textContent=navigator.onLine?"Online":"Offline (using cached copy)"}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;aboutStatus()});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;aboutStatus();toast("Nova installed","ok");log("App installed")});
+window.addEventListener("online",aboutStatus);window.addEventListener("offline",aboutStatus);
+$("#btnInstall").onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;aboutStatus()};
+aboutStatus();
+/* install check: shows which requirement fails on the live site */
+(async()=>{const ok=t=>"✓ "+t,no=t=>"✗ "+t;
+  $("#chkHttps").textContent=window.isSecureContext?ok(location.protocol==="https:"?"Yes":"Yes (localhost)"):no("No. Open the site with https://");
+  try{const r=await fetch("manifest.json",{cache:"no-store"});const m=await r.json();$("#chkMan").textContent=r.ok&&m.icons?ok("Found, "+m.icons.length+" icons"):no("Invalid")}catch(e){$("#chkMan").textContent=no("manifest.json not found. Upload it next to index.html")}
+  try{const m=await (await fetch("manifest.json",{cache:"no-store"})).json();const bad=[];
+    for(const i of m.icons){if(i.src.endsWith(".svg"))continue;const r=await fetch(i.src,{cache:"no-store"});if(!r.ok)bad.push(i.src)}
+    $("#chkIcon").textContent=bad.length?no("Missing: "+[...new Set(bad)].join(", ")):ok("All icon files load")}catch(e){$("#chkIcon").textContent=no("Could not check icons")}
+  if(!("serviceWorker" in navigator)){$("#chkSw").textContent=no("Not supported here (needs https, not a preview frame)");return}
+  try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))]);const reg=await navigator.serviceWorker.getRegistration();$("#chkSw").textContent=reg&&reg.active?ok("Active"):reg?ok("Registered, reload once"):no("Not registered. Upload sw.js next to index.html")}catch(e){$("#chkSw").textContent=no("Blocked in this frame. Open the site in its own tab")}
+})();
+
+/* ---------- PWA: service worker (needs https or localhost) ---------- */
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+
+</body>
+</html>
